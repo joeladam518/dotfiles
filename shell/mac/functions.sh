@@ -4,12 +4,11 @@
 
 DOTFILES_DIR="${DOTFILES_DIR:-"${HOME}/repos/dotfiles"}"
 
-if [ -f "${DOTFILES_DIR}/shell/functions.sh" ]; then
-    . "${DOTFILES_DIR}/shell/functions.sh"
+if [ -f "${DOTFILES_DIR}/shell/shared/functions.sh" ]; then
+    . "${DOTFILES_DIR}/shell/shared/functions.sh"
 fi
 
-if [ -f "${DOTFILES_DIR}/shell/dev_functions.sh" ]; then
-    . "${DOTFILES_DIR}/shell/dev_functions.sh"
+if [ -f "${DOTFILES_DIR}/shell/shared/dev_functions.sh" ]; then
+    . "${DOTFILES_DIR}/shell/shared/dev_functions.sh"
 fi
-
 

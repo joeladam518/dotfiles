@@ -12,3 +12,6 @@ if [ -f "${DOTFILES_DIR}/shell/shared/dev_functions.sh" ]; then
     . "${DOTFILES_DIR}/shell/shared/dev_functions.sh"
 fi
 
+if [ -n "$WORK_LAPTOP" ] && [ "$WORK_LAPTOP" == "1" ] && [ -f "${DOTFILES_DIR}/shell/shared/work_functions.sh" ]; then
+    . "${DOTFILES_DIR}/shell/shared/work_functions.sh"
+fi

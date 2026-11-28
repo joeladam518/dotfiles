@@ -127,7 +127,7 @@ contexts:
       scope: punctuation.section.embedded.end.vue
       pop: true
     - match: ''
-      push: scope:source.ts
+      push: scope:source.ts.code
       with_prototype:
         - match: '(?=\}\})'
           pop: true
@@ -137,7 +137,7 @@ contexts:
       scope: punctuation.definition.string.end.html
       pop: true
     - match: ''
-      push: scope:source.ts
+      push: scope:source.ts.code
       with_prototype:
         - match: '(?=")'
           pop: true

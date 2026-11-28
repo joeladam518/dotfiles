@@ -405,9 +405,9 @@
         <!-- C macros (OC.MACRONAME) and Rust macros (org.rust.MACRO) -->
         <dict>
             <key>name</key>
-            <string>C macro</string>
+            <string>C object-like macro (OC.MACRONAME); function-like macros stay function green</string>
             <key>scope</key>
-            <string>entity.name.function.preprocessor, entity.name.constant.preprocessor, variable.function.assumed-macro</string>
+            <string>entity.name.constant.preprocessor</string>
             <key>settings</key>
             <dict>
                 <key>foreground</key>
@@ -428,16 +428,16 @@
             </dict>
         </dict>
 
-        <!-- C and C++ struct fields (OC.STRUCT_FIELD) -->
+        <!-- Member access is white in every language: obj.x, p->x, Class::CONST, Enum.Member -->
         <dict>
             <key>name</key>
-            <string>Struct field</string>
+            <string>Member access: white everywhere (struct fields, static access, enum members)</string>
             <key>scope</key>
-            <string>variable.other.member.c, variable.other.readwrite.member.c++</string>
+            <string>variable.other.member.c, variable.other.readwrite.member.c++, constant.other.class.php, constant.other.java, variable.other.enummember</string>
             <key>settings</key>
             <dict>
                 <key>foreground</key>
-                <string>#00AFAF</string>
+                <string>#DCDCDC</string>
             </dict>
         </dict>
 
@@ -507,9 +507,9 @@
         <!-- Python: dunder names, keyword arguments, and/or/not -->
         <dict>
             <key>name</key>
-            <string>Python dunder (PY.PREDEFINED_DEFINITION)</string>
+            <string>Python dunder variables like __name__ (PY.PREDEFINED_USAGE); dunder methods stay function green</string>
             <key>scope</key>
-            <string>support.function.magic.python, support.variable.magic.python</string>
+            <string>support.variable.magic.python</string>
             <key>settings</key>
             <dict>
                 <key>foreground</key>
@@ -539,7 +539,7 @@
             </dict>
         </dict>
 
-        <!-- TypeScript: decorators, enum members, new -->
+        <!-- TypeScript: decorators and new -->
         <dict>
             <key>name</key>
             <string>TypeScript decorator</string>
@@ -551,17 +551,6 @@
                 <string>#DC9867</string>
                 <key>fontStyle</key>
                 <string>bold italic</string>
-            </dict>
-        </dict>
-        <dict>
-            <key>name</key>
-            <string>Enum member (OC.ENUM_CONST, KOTLIN_ENUM_ENTRY, SWIFT_ENUM_VALUE)</string>
-            <key>scope</key>
-            <string>variable.other.enummember</string>
-            <key>settings</key>
-            <dict>
-                <key>foreground</key>
-                <string>#AB9DF2</string>
             </dict>
         </dict>
         <dict>

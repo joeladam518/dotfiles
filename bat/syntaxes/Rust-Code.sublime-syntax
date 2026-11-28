@@ -9,6 +9,7 @@
 #   i32, u8, str, bool ...   storage.type.primitive.rust
 #   HashMap, Vec, T          support.class.rust (CamelCase and single capitals)
 #   ::new( (a path call)     variable.function.rust
+#   Shape::Circle            the type, then member access (white)
 name: Rust Code
 file_extensions:
   - rs
@@ -40,6 +41,17 @@ contexts:
       push: string
     - match: '\b{{primitive}}\b'
       scope: storage.type.primitive.rust
+    # Type::Variant and Self::CONST are member access: the member stays white.
+    - match: '\b(Self)(::)([A-Z]\w*)\b(?!\s*::)'
+      captures:
+        1: storage.type.rust
+        2: punctuation.accessor.rust
+        3: variable.other.member.rust
+    - match: '\b([A-Z]\w*)(::)([A-Z]\w*)\b(?!\s*::)'
+      captures:
+        1: support.class.rust
+        2: punctuation.accessor.rust
+        3: variable.other.member.rust
     - match: '\b[A-Z]\w*(?=::)'
       scope: support.class.rust
     # CamelCase names and single capitals (type parameters) are types; Self stays a

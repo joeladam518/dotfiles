@@ -43,7 +43,7 @@ contexts:
     - match: '\b{{primitive}}\b'
       scope: storage.type.primitive.c++
     # ALL_CAPS(...) is a macro call by convention.
-    - match: '\b[A-Z][A-Z0-9_]*(?=\s*\()'
+    - match: '(?<!define\s)\b[A-Z][A-Z0-9_]*(?=\s*\()'
       scope: variable.function.assumed-macro.c++
 
   line-comment:

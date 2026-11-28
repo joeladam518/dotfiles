@@ -1,0 +1,53 @@
+%YAML 1.2
+---
+# Vue single-file components for diffs (delta, bat).
+#
+# Delta only sees the lines in each hunk, so a hunk inside <script> that doesn't
+# include the <script> tag gets read as HTML. This one guesses from the first
+# line instead: a <script>, <template> or <style> tag hands the hunk to the
+# stock Vue syntax, other markup or {{ }} starts a template, and anything else
+# is read as TypeScript.
+#
+# A hunk inside <style> without its tag is still read as TypeScript.
+name: Vue Code
+file_extensions:
+  - vue
+scope: source.vue.code
+
+contexts:
+  main:
+    - match: '(?=^\s*</?(?:script|template|style)\b)'
+      push: scope:text.html.vue
+    # A tag, {{ }}, a lone > or />, or an attribute line like :delay-ms="600"
+    - match: '(?=^\s*(?:<[a-zA-Z!/]|\{\{|/?>\s*$|[:@#]?[a-zA-Z][\w:.-]*="))'
+      push: vue-template
+    # The hunk starts partway through a /** ... */ comment.
+    - match: '(?=^\s*\*)'
+      push: [scope:source.ts, comment-tail]
+    - match: ''
+      push: scope:source.ts
+
+  comment-tail:
+    - meta_scope: comment.block.documentation.ts
+    - match: '\*/'
+      scope: punctuation.definition.comment.end.ts
+      pop: true
+
+  # HTML with {{ }} interpolations read as TypeScript.
+  vue-template:
+    - match: ''
+      push: scope:text.html.basic
+      with_prototype:
+        - match: '\{\{'
+          scope: punctuation.section.embedded.begin.vue
+          push: vue-interpolation
+
+  vue-interpolation:
+    - match: '\}\}'
+      scope: punctuation.section.embedded.end.vue
+      pop: true
+    - match: ''
+      push: scope:source.ts
+      with_prototype:
+        - match: '(?=\}\})'
+          pop: true

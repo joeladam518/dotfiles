@@ -32,47 +32,48 @@
     # author: https://github.com/joeladam518
     # General appearance
     dark = true
-    syntax-theme = Monokai Extended Origin
+    # bat/themes/Joels Monokai.tmTheme; needs bat's cache built (see docs/install-lazygit.md)
+    syntax-theme = Joels Monokai
     tabs = 4
     # File
     file-added-label = [+]
     file-copied-label = [==]
-    file-decoration-style = "#555555" ul
     file-decoration-style = "#777777" ul
     file-modified-label = [*]
     file-removed-label = [-]
     file-renamed-label = [->]
     file-style = "#ffffff" bold
     # Hunks
-    hunk-header-decoration-style = none
-    hunk-header-file-style = "#F0F0F0" bold
-    hunk-header-line-number-style = "#ae81ff" bold
-    hunk-header-style = omit
-    # Line numbers
+    # A thin rule between hunks, labelled with the function or block git found
+    hunk-header-decoration-style = "#444444" ol
+    hunk-header-file-style = "#dcdcdc" bold
+    hunk-header-line-number-style = "#ab9df2" bold
+    hunk-header-style = syntax
+    # Line numbers: a JetBrains-style gutter instead of │ dividers
     line-numbers = true
-    line-numbers-left-format = " {nm:>3} │"
-    line-numbers-left-style = "#777777"
-    line-numbers-minus-style = "#A02A11"
-    line-numbers-plus-style = "#479B36"
-    line-numbers-right-format = " {np:>3} │"
-    line-numbers-right-style = "#777777"
-    line-numbers-zero-style = "#777777"
+    line-numbers-left-format = "{nm:>4} "
+    line-numbers-left-style = "#606366" "#222222"
+    line-numbers-minus-style = "#f77669" "#222222"
+    line-numbers-plus-style = "#c3e887" "#222222"
+    line-numbers-right-format = "{np:>4}  "
+    line-numbers-right-style = "#606366" "#222222"
+    line-numbers-zero-style = "#606366" "#222222"
     # Diff contents
     inline-hint-style = syntax
-    minus-style = syntax "#330011"
-    minus-emph-style = syntax "#80002a"
+    minus-style = syntax "#4b313a"
+    minus-emph-style = syntax "#73404c"
     minus-non-emph-style = syntax auto
-    plus-style = syntax "#001a00"
-    plus-emph-style = syntax "#003300"
+    plus-style = syntax "#294436"
+    plus-emph-style = syntax "#447152"
     plus-non-emph-style = syntax auto
-    whitespace-error-style = "#FB4934" reverse
+    whitespace-error-style = "#bc3f3c" reverse
     # Commit hash
     commit-decoration-style = normal box
     commit-style = "#ffffff" bold
     # Blame
     blame-code-style = syntax
     blame-format = "{author:>18} ({commit:>8}) {timestamp:<13} "
-    blame-palette = "#000000" "#1d2021" "#282828" "#3c3836"
+    blame-palette = "#464c43" "#444342" "#41444a" "#484248" "#4c393a"
     #blame-separator-format
     #blame-separator-style
     #blame-timestamp-output-format
@@ -85,6 +86,6 @@
     merge-conflict-begin-symbol = ▼
     merge-conflict-end-symbol = ▲
     merge-conflict-ours-diff-header-decoration-style = ''
-    merge-conflict-ours-diff-header-style = "#FABD2F" bold box
+    merge-conflict-ours-diff-header-style = "#fc9867" bold box
     merge-conflict-theirs-diff-header-decoration-style = ''
-    merge-conflict-theirs-diff-header-style = "#FABD2F" bold overline
+    merge-conflict-theirs-diff-header-style = "#fc9867" bold overline

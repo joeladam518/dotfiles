@@ -99,6 +99,70 @@ symlink_rc() {
     cmsg -g "Linked: $(basename "$dest") → $src"
 }
 
+# Symlink a config file or folder into place, creating its parent folder.
+# Leaves anything already at dest alone.
+link_config() {
+    local src="$1"
+    local dest="$2"
+
+    if [ -L "$dest" ]; then
+        cmsg -y "Found an existing $(basename "$dest") symlink at ${dest}"
+    elif [ -e "$dest" ]; then
+        cmsg -y "Found an existing $(basename "$dest") at ${dest}"
+    else
+        mkdir -p "$(dirname "$dest")"
+        ln -s "$src" "$dest"
+        cmsg -g "Linked: ${dest} → ${src}"
+    fi
+}
+
+# Print the bat command, which Debian and Ubuntu install as batcat.
+# Prints nothing when bat isn't installed.
+bat_command() {
+    if command -v bat > /dev/null 2>&1; then
+        echo "bat"
+    elif command -v batcat > /dev/null 2>&1; then
+        echo "batcat"
+    fi
+}
+
+# Print the folder bat reads its config from.
+bat_config_dir() {
+    local bat
+    bat="$(bat_command)"
+
+    if [ -n "$bat" ]; then
+        "$bat" --config-dir
+    else
+        echo "${XDG_CONFIG_HOME:-${HOME}/.config}/bat"
+    fi
+}
+
+# Print the folder lazygit reads its config from, which differs between macOS and Linux.
+lazygit_config_dir() {
+    if command -v lazygit > /dev/null 2>&1; then
+        lazygit --print-config-dir
+    elif [ "$(uname -s)" = "Darwin" ]; then
+        echo "${HOME}/Library/Application Support/lazygit"
+    else
+        echo "${XDG_CONFIG_HOME:-${HOME}/.config}/lazygit"
+    fi
+}
+
+# Rebuild bat's cache so bat and delta pick up the custom syntaxes and theme.
+build_bat_cache() {
+    local bat
+    bat="$(bat_command)"
+
+    if [ -z "$bat" ]; then
+        cmsg -y "bat isn't installed: install it, then run 'bat cache --build' (see docs/install-lazygit.md)"
+        return
+    fi
+
+    "$bat" cache --build > /dev/null
+    cmsg -g "Rebuilt bat's cache with the custom syntaxes and theme"
+}
+
 # Parse options
 shell_type="bash"
 env_override=""
@@ -224,4 +288,10 @@ if [ "$env" != "server" ]; then
     else
         cp "${DOTFILES_DIR}/git/.gitconfig" "${HOME}/.gitconfig"
     fi
+
+    # Symlink the lazygit config, and the bat syntaxes and theme delta highlights with
+    link_config "${DOTFILES_DIR}/lazygit/config.yml" "$(lazygit_config_dir)/config.yml"
+    link_config "${DOTFILES_DIR}/bat/syntaxes" "$(bat_config_dir)/syntaxes"
+    link_config "${DOTFILES_DIR}/bat/themes" "$(bat_config_dir)/themes"
+    build_bat_cache
 fi

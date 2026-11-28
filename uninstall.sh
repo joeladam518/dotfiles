@@ -50,6 +50,48 @@ detect_env() {
     esac
 }
 
+# Remove dest only if it's a symlink into this repo, so anything else is left alone.
+unlink_config() {
+    local dest="$1"
+
+    if [ -L "$dest" ] && [[ "$(readlink "$dest")" == "${DOTFILES_DIR}/"* ]]; then
+        rm -v "$dest"
+    fi
+}
+
+# Print the bat command, which Debian and Ubuntu install as batcat.
+# Prints nothing when bat isn't installed.
+bat_command() {
+    if command -v bat > /dev/null 2>&1; then
+        echo "bat"
+    elif command -v batcat > /dev/null 2>&1; then
+        echo "batcat"
+    fi
+}
+
+# Print the folder bat reads its config from.
+bat_config_dir() {
+    local bat
+    bat="$(bat_command)"
+
+    if [ -n "$bat" ]; then
+        "$bat" --config-dir
+    else
+        echo "${XDG_CONFIG_HOME:-${HOME}/.config}/bat"
+    fi
+}
+
+# Print the folder lazygit reads its config from, which differs between macOS and Linux.
+lazygit_config_dir() {
+    if command -v lazygit > /dev/null 2>&1; then
+        lazygit --print-config-dir
+    elif [ "$(uname -s)" = "Darwin" ]; then
+        echo "${HOME}/Library/Application Support/lazygit"
+    else
+        echo "${XDG_CONFIG_HOME:-${HOME}/.config}/lazygit"
+    fi
+}
+
 # Parse options
 shell_type="bash"
 env_override=""
@@ -141,4 +183,14 @@ fi
 
 if [ -L "${HOME}/.gitconfig" ]; then
     rm -iv "${HOME}/.gitconfig"
+fi
+
+# Remove the lazygit config and bat links, then rebuild bat's cache without the custom syntaxes and theme
+unlink_config "$(lazygit_config_dir)/config.yml"
+unlink_config "$(bat_config_dir)/syntaxes"
+unlink_config "$(bat_config_dir)/themes"
+bat="$(bat_command)"
+if [ -n "$bat" ]; then
+    "$bat" cache --build > /dev/null
+    echo "Rebuilt bat's cache"
 fi

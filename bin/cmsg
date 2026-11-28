@@ -29,7 +29,7 @@ CMD="echo -e"
 COLOR=""
 IS_BOLD="0"
 NO_NEWLINE="0"
-OPTIND=0
+OPTIND=1
 
 # functions
 usage() {
@@ -69,7 +69,8 @@ invalid_option() {
 }
 
 # parse arguments
-while getopts ":hndrRgGbBcCyYmMwWaAkK" opt; do
+# stop parsing at an arg that starts with 3+ dashes (e.g. "------") so it can be printed
+while [[ "${!OPTIND}" != ---* ]] && getopts ":hndrRgGbBcCyYmMwWaAkK" opt; do
     case "$opt" in
         h) usage; exit                 ;; # print help
         n) NO_NEWLINE="1"              ;; # no new line

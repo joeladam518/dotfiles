@@ -1,0 +1,94 @@
+%YAML 1.2
+---
+# PHP for diffs (delta, bat).
+#
+# Delta only sees the lines in each hunk, so the stock PHP syntax never sees the
+# opening <?php tag and reads the hunk as HTML. This one guesses from the first
+# line instead: markup or Blade starts a Blade template, <?php starts a normal
+# PHP template, and anything else is read as PHP code.
+#
+# It also covers .blade.php files, since delta picks a syntax by the last
+# extension only.
+name: PHP Code
+file_extensions:
+  - php
+scope: source.php.code
+
+contexts:
+  main:
+    - match: '(?=^\s*<\?)'
+      push: scope:embedding.php
+    # A tag, Blade, a lone > or />, or an attribute line like class="card"
+    - match: '(?=^\s*(?:<[a-zA-Z!/]|@[a-zA-Z]|\{\{|\{!!|/?>\s*$|[a-zA-Z][\w:.-]*="))'
+      push: blade-template
+    # The hunk starts partway through a /** ... */ comment.
+    - match: '(?=^\s*\*)'
+      push: [scope:source.php, comment-tail]
+    - match: ''
+      push: scope:source.php
+
+  comment-tail:
+    - meta_scope: comment.block.documentation.php
+    - match: '\*/'
+      scope: punctuation.definition.comment.end.php
+      pop: true
+
+  # HTML with Blade's echoes, comments and directives layered on top.
+  blade-template:
+    - match: ''
+      push: scope:text.html.basic
+      with_prototype:
+        - include: blade
+
+  blade:
+    - match: '\{\{--'
+      scope: punctuation.definition.comment.begin.blade
+      push: blade-comment
+    - match: '\{\{|\{!!'
+      scope: punctuation.section.embedded.begin.blade
+      push: blade-echo
+    - match: '(?<![\w.@])@php\b'
+      scope: keyword.control.blade
+      push: blade-php-block
+    - match: '(?<![\w.@])(@[a-zA-Z]\w*)(?=\s*\()'
+      captures:
+        1: keyword.control.blade
+      push: blade-directive-args
+    - match: '(?<![\w.@])@[a-zA-Z]\w*'
+      scope: keyword.control.blade
+
+  blade-comment:
+    - meta_scope: comment.block.blade
+    - match: '--\}\}'
+      scope: punctuation.definition.comment.end.blade
+      pop: true
+
+  blade-echo:
+    - match: '\}\}|!!\}'
+      scope: punctuation.section.embedded.end.blade
+      pop: true
+    - match: ''
+      push: scope:source.php
+      with_prototype:
+        - match: '(?=\}\}|!!\})'
+          pop: true
+
+  # @if ($x), @foreach ($items as $item): the rest of the line is PHP.
+  blade-directive-args:
+    - match: '$'
+      pop: true
+    - match: ''
+      push: scope:source.php
+      with_prototype:
+        - match: '(?=$)'
+          pop: true
+
+  blade-php-block:
+    - match: '(?<![\w.@])@endphp\b'
+      scope: keyword.control.blade
+      pop: true
+    - match: ''
+      push: scope:source.php
+      with_prototype:
+        - match: '(?=@endphp\b)'
+          pop: true

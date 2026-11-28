@@ -1,0 +1,161 @@
+# Lazygit with delta
+
+Sets up lazygit to show diffs through delta, using the `joel` theme. You also get:
+
+- **A side-by-side toggle:** single pane by default, `|` switches.
+- **Your JetBrains Monokai colours** for code in diffs.
+- **PHP, Blade and Vue highlighting:** works even in hunks from the middle of a file.
+
+The configs live in this repo and get symlinked into place:
+
+| File | What it is |
+|---|---|
+| `lazygit/config.yml` | Lazygit config: the delta renderers and a narrower side panel |
+| `git/themes.gitconfig` | The `joel` delta theme: diff colours and layout |
+| `bat/themes/Joels Monokai.tmTheme` | Code colours, from `colorschemes/jetbrains/joels-monokai.icls` |
+| `bat/syntaxes/` | Custom PHP/Blade and Vue syntaxes |
+
+Delta loads the bat theme and syntaxes from bat's cache.
+
+**`install.sh` does steps 3 and 4 for you** on mac and linux (not server): it links the files and builds bat's
+cache. You still need steps 1 and 2. If you installed the tools after running `install.sh`, run it again or do
+steps 3 and 4 by hand.
+
+---
+
+## 1. Install the tools
+
+**macOS:**
+
+```bash
+brew install lazygit git-delta bat
+```
+
+**Linux:** install `bat` and `git-delta` from your package manager if it has them. Otherwise use the release
+binaries from GitHub. Lazygit isn't packaged on older distros, so take it from
+[its releases page](https://github.com/jesseduffield/lazygit/releases).
+
+On Debian and Ubuntu, `bat` installs as `batcat`. Use `batcat` wherever this doc says `bat`.
+
+**Why bat:** delta ships its own syntaxes. You only need bat to build the cache that adds the custom ones.
+
+---
+
+## 2. Turn on delta in git
+
+`install.sh` copies `git/.gitconfig`, which has delta commented out. In `~/.gitconfig`, uncomment or add these:
+
+```ini
+[delta]
+    features = joel
+    side-by-side = false
+    navigate = true
+    dark = true
+    true-color = always
+[include]
+    path = repos/dotfiles/git/themes.gitconfig
+[interactive]
+    diffFilter = delta --color-only
+[merge]
+    conflictstyle = zdiff3
+```
+
+- **Keep `side-by-side = false`:** lazygit's toggle switches it on, so the default has to be off.
+- **The `include` path** is relative to `~/.gitconfig`, so it points at this repo's theme file.
+
+Check that delta picks up the theme:
+
+```bash
+delta --show-config | grep -E 'features|syntax-theme'
+```
+
+---
+
+## 3. Install the theme and syntax highlighting
+
+Link the theme and syntaxes into bat's config folder, then build the cache that bat and delta both read:
+
+```bash
+mkdir -p "$(bat --config-dir)"
+ln -s ~/repos/dotfiles/bat/themes "$(bat --config-dir)/themes"
+ln -s ~/repos/dotfiles/bat/syntaxes "$(bat --config-dir)/syntaxes"
+bat cache --build
+```
+
+Check that both are loaded:
+
+```bash
+bat --list-themes | grep 'Joels Monokai'
+delta --list-languages | grep -E 'PHP Code|Vue Code'
+```
+
+All three names should print.
+
+**Rebuild the cache** with `bat cache --build` after you edit the theme or a syntax, or upgrade bat. Otherwise the
+change won't show up.
+
+---
+
+## 4. Configure lazygit
+
+Link the config into lazygit's config folder, which differs by OS:
+
+```bash
+mkdir -p "$(lazygit --print-config-dir)"
+ln -s ~/repos/dotfiles/lazygit/config.yml "$(lazygit --print-config-dir)/config.yml"
+```
+
+If `ln` says the file exists, move the old `config.yml` aside and run it again.
+
+---
+
+## 5. Use it
+
+Open lazygit in any repo and select a file or commit to see its diff.
+
+| Key | Does |
+|---|---|
+| `\|` | Toggle single pane / side-by-side |
+| `\` | Same, cycling the other way |
+| `+` / `_` | Make the focused panel bigger or smaller, up to full screen |
+| `{` / `}` | Show fewer or more context lines |
+
+**Change the toggle key:** set `keybinding.universal.cycleDiffRenderers` in `lazygit/config.yml`.
+
+---
+
+## How the custom syntaxes work
+
+Delta only sees the lines in each hunk, not the whole file. The stock PHP syntax waits for `<?php` and Vue's waits
+for `<script>`, so a hunk from the middle of a file used to come out as plain HTML.
+
+The custom syntaxes guess from the hunk's first line instead:
+
+| File | First line looks like | Read as |
+|---|---|---|
+| `.php` | a tag, `@directive`, `{{`, `{!!`, or `attr="…"` | Blade (HTML plus echoes, directives and comments) |
+| `.php` | `<?php` | A normal PHP template |
+| `.php` | `*` (inside a docblock) | A comment, then PHP |
+| `.php` | anything else | PHP code |
+| `.vue` | `<script>`, `<template>` or `<style>` | The stock Vue syntax |
+| `.vue` | a tag, `{{`, or `:attr="…"` | Template (HTML plus `{{ }}`) |
+| `.vue` | anything else | TypeScript |
+
+Blade is handled by the PHP syntax because delta picks a syntax by the last extension only, so `.blade.php` counts
+as `.php`.
+
+**Known gap:** a hunk inside a Vue `<style>` block that doesn't include the `<style>` tag is read as TypeScript.
+
+---
+
+## Troubleshooting
+
+- **Code colours look like stock Monokai, or delta warns about `Joels Monokai`:** bat's cache is missing the
+  theme. Run `bat cache --build`, then check step 3.
+- **No highlighting in PHP or Vue diffs:** run `bat cache --build`, then check step 3's `delta --list-languages`.
+- **Changing a colour:** edit `bat/themes/Joels Monokai.tmTheme` for code, or `git/themes.gitconfig` for diff
+  backgrounds and line numbers. Rebuild the cache after a theme edit.
+- **The wrong language on one hunk:** that hunk's first line fooled the guess. Show more context lines with `}`
+  so the hunk starts somewhere clearer.
+- **The toggle does nothing:** check `side-by-side` is `false` in `~/.gitconfig`. If it's `true`, both
+  renderers come out side-by-side.

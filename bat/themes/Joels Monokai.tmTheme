@@ -1,0 +1,285 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+    Joels Monokai for bat and delta.
+
+    Colours come from the JetBrains scheme in
+    github.com/joeladam518/colorschemes (jetbrains/joels-monokai.icls).
+    Rebuild bat's cache after editing: bat cache --build
+-->
+<plist version="1.0">
+<dict>
+    <key>name</key>
+    <string>Joels Monokai</string>
+    <key>settings</key>
+    <array>
+        <dict>
+            <key>settings</key>
+            <dict>
+                <key>background</key>
+                <string>#222222</string>
+                <key>foreground</key>
+                <string>#C8C8C8</string>
+                <key>caret</key>
+                <string>#C8C8C8</string>
+                <key>lineHighlight</key>
+                <string>#242424</string>
+                <key>selection</key>
+                <string>#4B313A</string>
+            </dict>
+        </dict>
+
+        <!-- Comments -->
+        <dict>
+            <key>name</key>
+            <string>Comment</string>
+            <key>scope</key>
+            <string>comment, punctuation.definition.comment</string>
+            <key>settings</key>
+            <dict>
+                <key>foreground</key>
+                <string>#78736E</string>
+                <key>fontStyle</key>
+                <string>italic</string>
+            </dict>
+        </dict>
+
+        <!-- Strings -->
+        <dict>
+            <key>name</key>
+            <string>String</string>
+            <key>scope</key>
+            <string>string, punctuation.definition.string</string>
+            <key>settings</key>
+            <dict>
+                <key>foreground</key>
+                <string>#E6DA74</string>
+            </dict>
+        </dict>
+
+        <!-- Numbers, true/false/null, constants, escapes -->
+        <dict>
+            <key>name</key>
+            <string>Constant</string>
+            <key>scope</key>
+            <string>constant, constant.character.escape</string>
+            <key>settings</key>
+            <dict>
+                <key>foreground</key>
+                <string>#AB9DF2</string>
+            </dict>
+        </dict>
+
+        <!-- Keywords: class, function, public, const, return, if, new, import -->
+        <dict>
+            <key>name</key>
+            <string>Keyword</string>
+            <key>scope</key>
+            <string>keyword, storage.type, storage.modifier, keyword.operator.word, entity.name.tag</string>
+            <key>settings</key>
+            <dict>
+                <key>foreground</key>
+                <string>#FC618D</string>
+            </dict>
+        </dict>
+
+        <!-- Operators -->
+        <dict>
+            <key>name</key>
+            <string>Operator</string>
+            <key>scope</key>
+            <string>keyword.operator</string>
+            <key>settings</key>
+            <dict>
+                <key>foreground</key>
+                <string>#AFC8C8</string>
+            </dict>
+        </dict>
+
+        <!-- Types and class names, including PHP type hints (storage.type.php) -->
+        <dict>
+            <key>name</key>
+            <string>Type</string>
+            <key>scope</key>
+            <string>entity.name.class, entity.name.type, entity.other.inherited-class, support.class, support.type, storage.type.php, entity.other.attribute-name</string>
+            <key>settings</key>
+            <dict>
+                <key>foreground</key>
+                <string>#78DCE8</string>
+            </dict>
+        </dict>
+
+        <!-- Functions: declarations and calls -->
+        <dict>
+            <key>name</key>
+            <string>Function</string>
+            <key>scope</key>
+            <string>entity.name.function, variable.function, support.function</string>
+            <key>settings</key>
+            <dict>
+                <key>foreground</key>
+                <string>#8FDC8F</string>
+            </dict>
+        </dict>
+
+        <!-- Variables and properties, including PHP's $ -->
+        <dict>
+            <key>name</key>
+            <string>Variable</string>
+            <key>scope</key>
+            <string>variable, punctuation.definition.variable</string>
+            <key>settings</key>
+            <dict>
+                <key>foreground</key>
+                <string>#DCDCDC</string>
+            </dict>
+        </dict>
+        <dict>
+            <key>name</key>
+            <string>Parameter</string>
+            <key>scope</key>
+            <string>variable.parameter</string>
+            <key>settings</key>
+            <dict>
+                <key>foreground</key>
+                <string>#E5DCDC</string>
+            </dict>
+        </dict>
+
+        <!-- Punctuation: brackets, commas, semicolons, -> and :: -->
+        <dict>
+            <key>name</key>
+            <string>Punctuation</string>
+            <key>scope</key>
+            <string>punctuation</string>
+            <key>settings</key>
+            <dict>
+                <key>foreground</key>
+                <string>#909090</string>
+            </dict>
+        </dict>
+        <dict>
+            <key>name</key>
+            <string>Tag brackets</string>
+            <key>scope</key>
+            <string>punctuation.definition.tag</string>
+            <key>settings</key>
+            <dict>
+                <key>foreground</key>
+                <string>#999999</string>
+            </dict>
+        </dict>
+
+        <!-- <?php ?>, Blade {{ }} and @directives -->
+        <dict>
+            <key>name</key>
+            <string>Embedded</string>
+            <key>scope</key>
+            <string>punctuation.section.embedded, keyword.control.blade</string>
+            <key>settings</key>
+            <dict>
+                <key>foreground</key>
+                <string>#FC9867</string>
+            </dict>
+        </dict>
+
+        <!-- Markdown -->
+        <dict>
+            <key>name</key>
+            <string>Heading</string>
+            <key>scope</key>
+            <string>markup.heading, markup.heading punctuation.definition.heading</string>
+            <key>settings</key>
+            <dict>
+                <key>foreground</key>
+                <string>#FC618D</string>
+                <key>fontStyle</key>
+                <string>bold</string>
+            </dict>
+        </dict>
+        <dict>
+            <key>name</key>
+            <string>Bold</string>
+            <key>scope</key>
+            <string>markup.bold</string>
+            <key>settings</key>
+            <dict>
+                <key>fontStyle</key>
+                <string>bold</string>
+            </dict>
+        </dict>
+        <dict>
+            <key>name</key>
+            <string>Italic</string>
+            <key>scope</key>
+            <string>markup.italic</string>
+            <key>settings</key>
+            <dict>
+                <key>fontStyle</key>
+                <string>italic</string>
+            </dict>
+        </dict>
+        <dict>
+            <key>name</key>
+            <string>Code</string>
+            <key>scope</key>
+            <string>markup.raw, markup.inline.raw</string>
+            <key>settings</key>
+            <dict>
+                <key>foreground</key>
+                <string>#E6DA74</string>
+            </dict>
+        </dict>
+        <dict>
+            <key>name</key>
+            <string>Link</string>
+            <key>scope</key>
+            <string>markup.underline.link</string>
+            <key>settings</key>
+            <dict>
+                <key>foreground</key>
+                <string>#78DCE8</string>
+            </dict>
+        </dict>
+
+        <!-- Diff files viewed in bat -->
+        <dict>
+            <key>name</key>
+            <string>Inserted</string>
+            <key>scope</key>
+            <string>markup.inserted</string>
+            <key>settings</key>
+            <dict>
+                <key>foreground</key>
+                <string>#C3E887</string>
+            </dict>
+        </dict>
+        <dict>
+            <key>name</key>
+            <string>Deleted</string>
+            <key>scope</key>
+            <string>markup.deleted</string>
+            <key>settings</key>
+            <dict>
+                <key>foreground</key>
+                <string>#F77669</string>
+            </dict>
+        </dict>
+
+        <!-- Errors -->
+        <dict>
+            <key>name</key>
+            <string>Invalid</string>
+            <key>scope</key>
+            <string>invalid</string>
+            <key>settings</key>
+            <dict>
+                <key>foreground</key>
+                <string>#F8F8F0</string>
+                <key>background</key>
+                <string>#BC3F3C</string>
+            </dict>
+        </dict>
+    </array>
+</dict>
+</plist>

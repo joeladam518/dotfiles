@@ -8,12 +8,17 @@
 # member lines get their types coloured until the first line that isn't one,
 # then the stock TypeScript syntax takes over.
 #
-# Vue Code uses this for <script> hunks too.
+# Vue Code uses this for <script> hunks too. It also takes plain JavaScript
+# (.js, .mjs, .cjs): the stock TypeScript syntax reads JS better than bat's Babel
+# syntax, which scopes import and export as operators. .jsx stays on Babel.
 name: TypeScript Code
 file_extensions:
   - ts
   - mts
   - cts
+  - js
+  - mjs
+  - cjs
 scope: source.ts.code
 
 contexts:

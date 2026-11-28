@@ -1,0 +1,22 @@
+%YAML 1.2
+---
+# Python for diffs (delta, bat): the stock Python syntax, with self and cls in a
+# parameter list marked as self (variable.language.python), so they come out
+# grey like PY.SELF_PARAMETER instead of in the parameter colour.
+name: Python Code
+file_extensions:
+  - py
+  - py3
+  - pyw
+  - pyi
+scope: source.python.code
+
+contexts:
+  main:
+    - match: ''
+      push: scope:source.python
+      with_prototype:
+        # Only right after "(" and before "," ")" or ":", so text in comments and
+        # strings is almost never caught.
+        - match: '(?<=\()\s*\b(?:self|cls)\b(?=\s*[,):])'
+          scope: variable.language.python

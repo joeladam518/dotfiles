@@ -1,0 +1,145 @@
+%YAML 1.2
+---
+# Swift for diffs (delta, bat).
+#
+# Replaces bat's thin Swift syntax, which leaves class headers, self and most calls
+# unscoped and splits interpolated strings into single letters. This one reads
+# tokens by shape, so it doesn't care where a hunk starts:
+#
+#   func name / class Name   declarations
+#   Name                      types (capitalised)
+#   name(                     calls
+#   from url:                 external and internal parameter names
+#   @Attribute, #if           attributes and compiler directives
+#   "…\(expr)…"               strings with interpolation
+name: Swift Code
+file_extensions:
+  - swift
+scope: source.swift.code
+
+variables:
+  ident: '[A-Za-z_][A-Za-z0-9_]*'
+  keywords: >-
+    (?:let|var|if|else|guard|return|for|in|while|repeat|switch|case|default|break|continue|fallthrough|
+    throw|throws|rethrows|try|catch|do|defer|async|await|import|init|deinit|subscript|static|class|final|
+    public|private|fileprivate|internal|open|package|override|mutating|nonmutating|lazy|weak|unowned|inout|
+    some|any|where|is|as|convenience|required|indirect|associatedtype|operator|precedencegroup|get|set|
+    willSet|didSet|nonisolated|isolated|consuming|borrowing|sending|macro|struct|enum|protocol|extension|
+    actor|typealias|func)
+
+contexts:
+  main:
+    - include: comments
+    - include: strings
+    - match: '(@)({{ident}})'
+      captures:
+        1: punctuation.definition.attribute.swift
+        2: storage.modifier.attribute.swift
+    - match: '#(?:if|elseif|else|endif|available|unavailable|selector|keyPath|warning|error|sourceLocation|file|line|function|column)\b'
+      scope: keyword.control.directive.swift
+    - match: '\b(func)\s+({{ident}}|[^\s(<]+)'
+      captures:
+        1: storage.type.function.swift
+        2: entity.name.function.swift
+    - match: '\b(class|struct|enum|protocol|extension|actor|typealias)\s+({{ident}})'
+      captures:
+        1: storage.type.swift
+        2: entity.name.type.swift
+    # Two names before a colon in a signature: external label, then parameter.
+    - match: '\b(?!{{keywords}}\b)({{ident}})\s+(?!{{keywords}}\b)({{ident}})\s*(:)(?!:)'
+      captures:
+        1: variable.parameter.external.swift
+        2: variable.parameter.swift
+        3: punctuation.separator.swift
+    - match: '\b(?:self|super|Self)\b'
+      scope: variable.language.swift
+    - match: '\b(?:true|false)\b'
+      scope: constant.language.boolean.swift
+    - match: '\bnil\b'
+      scope: constant.language.nil.swift
+    - match: '\b{{keywords}}\b'
+      scope: keyword.other.swift
+    - match: '\b(?:0x[\h_]+|0b[01_]+|0o[0-7_]+|\d[\d_]*(?:\.\d[\d_]*)?(?:[eE][-+]?\d+)?)\b'
+      scope: constant.numeric.swift
+    - match: '\b[A-Z]\w*'
+      scope: support.type.swift
+    - match: '\b({{ident}})(?=\s*\()'
+      scope: variable.function.swift
+    - match: '->'
+      scope: keyword.operator.swift
+    - match: '\.(?=[A-Za-z_])'
+      scope: punctuation.accessor.swift
+    - match: '[-+*/%=<>!&|^~?]+|\.\.[.<]'
+      scope: keyword.operator.swift
+    - match: '[{}()\[\],;:.]'
+      scope: punctuation.swift
+
+  comments:
+    - match: '//'
+      scope: punctuation.definition.comment.swift
+      push: line-comment
+    - match: '/\*'
+      scope: punctuation.definition.comment.swift
+      push: block-comment
+
+  line-comment:
+    - meta_scope: comment.line.double-slash.swift
+    - match: '$\n?'
+      pop: true
+
+  block-comment:
+    - meta_scope: comment.block.swift
+    - match: '\*/'
+      scope: punctuation.definition.comment.swift
+      pop: true
+
+  strings:
+    - match: '"""'
+      scope: punctuation.definition.string.begin.swift
+      push: multiline-string
+    - match: '"'
+      scope: punctuation.definition.string.begin.swift
+      push: string
+
+  string:
+    - meta_scope: string.quoted.double.swift
+    - match: '"'
+      scope: punctuation.definition.string.end.swift
+      pop: true
+    - include: string-contents
+    - match: '$'
+      pop: true
+
+  multiline-string:
+    - meta_scope: string.quoted.triple.swift
+    - match: '"""'
+      scope: punctuation.definition.string.end.swift
+      pop: true
+    - include: string-contents
+
+  string-contents:
+    - match: '\\\('
+      scope: punctuation.section.interpolation.begin.swift
+      push: interpolation
+    - match: '\\(?:[0\\tnr"'']|u\{\h{1,8}\})'
+      scope: constant.character.escape.swift
+
+  interpolation:
+    - clear_scopes: 1
+    - meta_scope: meta.interpolation.swift
+    - match: '\)'
+      scope: punctuation.section.interpolation.end.swift
+      pop: true
+    - match: '\('
+      scope: punctuation.swift
+      push: parens
+    - include: main
+
+  parens:
+    - match: '\)'
+      scope: punctuation.swift
+      pop: true
+    - match: '\('
+      scope: punctuation.swift
+      push: parens
+    - include: main

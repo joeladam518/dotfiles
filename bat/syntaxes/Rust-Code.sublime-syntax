@@ -1,0 +1,85 @@
+%YAML 1.2
+---
+# Rust for diffs (delta, bat): the stock Rust syntax, with a few things told apart.
+#
+# The stock syntax gives i32, str and bool the same scope as let, const and
+# static (storage.type.rust), and leaves HashMap::new() plain. Outside comments
+# and strings, this marks:
+#
+#   i32, u8, str, bool ...   storage.type.primitive.rust
+#   HashMap, Vec, T          support.class.rust (CamelCase and single capitals)
+#   ::new( (a path call)     variable.function.rust
+name: Rust Code
+file_extensions:
+  - rs
+scope: source.rust.code
+
+variables:
+  primitive: '(?:i8|i16|i32|i64|i128|isize|u8|u16|u32|u64|u128|usize|f32|f64|bool|char|str)'
+
+contexts:
+  main:
+    - match: ''
+      push: scope:source.rust
+      with_prototype:
+        - include: guard
+
+  # Comments and strings are matched first, so their text is left alone.
+  guard:
+    - match: '//[/!]'
+      scope: punctuation.definition.comment.rust
+      push: doc-comment
+    - match: '//'
+      scope: punctuation.definition.comment.rust
+      push: line-comment
+    - match: '/\*'
+      scope: punctuation.definition.comment.rust
+      push: block-comment
+    - match: '(?:(?<!\w)b)?"'
+      scope: punctuation.definition.string.begin.rust
+      push: string
+    - match: '\b{{primitive}}\b'
+      scope: storage.type.primitive.rust
+    - match: '\b[A-Z]\w*(?=::)'
+      scope: support.class.rust
+    # CamelCase names and single capitals (type parameters) are types; Self stays a
+    # keyword. A name right after struct, enum and the like is left to the stock
+    # syntax, which reads the <generics> that follow it.
+    - match: '(?<!struct\s)(?<!enum\s)(?<!union\s)(?<!trait\s)(?<!type\s)\b(?!Self\b)(?:[A-Z][A-Za-z0-9]*[a-z][A-Za-z0-9]*|[A-Z])\b'
+      scope: support.class.rust
+    - match: '(?<=::)[a-z_]\w*(?=\s*(?:::<[^>]*>)?\()'
+      scope: variable.function.rust
+    # self as a parameter, (&self) or (mut self), is a keyword (org.rust.SELF_PARAMETER).
+    - match: '(?<=\(|\(&|\(&mut\s|\(mut\s)self\b(?=\s*[,)])'
+      scope: keyword.other.self.rust
+
+  line-comment:
+    - meta_include_prototype: false
+    - meta_scope: comment.line.double-slash.rust
+    - match: '$\n?'
+      pop: true
+
+  doc-comment:
+    - meta_include_prototype: false
+    - meta_scope: comment.line.documentation.rust
+    - match: '$\n?'
+      pop: true
+
+  block-comment:
+    - meta_include_prototype: false
+    - meta_scope: comment.block.rust
+    - match: '\*/'
+      scope: punctuation.definition.comment.rust
+      pop: true
+
+  string:
+    - meta_include_prototype: false
+    - meta_scope: string.quoted.double.rust
+    - match: '"'
+      scope: punctuation.definition.string.end.rust
+      pop: true
+    - match: '\\(?:[nrt0\\''"]|x\h{2}|u\{\h{1,6}\})'
+      scope: constant.character.escape.rust
+    # Format placeholders: {} {x} {:?} {0:>8.2}
+    - match: '\{\{|\}\}|\{[\w.]*(?::[^{}]*)?\}'
+      scope: constant.other.placeholder.rust

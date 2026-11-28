@@ -1,49 +1,128 @@
 %YAML 1.2
 ---
-# Vue single-file components for diffs (delta, bat).
+# Vue single-file components for diffs (delta, bat), TypeScript-flavoured.
 #
-# Delta only sees the lines in each hunk, so a hunk inside <script> that doesn't
-# include the <script> tag gets read as HTML. This one guesses from the first
-# line instead: a <script>, <template> or <style> tag hands the hunk to the
-# stock Vue syntax, other markup or {{ }} starts a template, and anything else
-# is read as TypeScript (TypeScript Code, so interface and docblock hunks work).
+# Handles the whole component itself instead of the stock Vue syntax:
 #
-# A <style> hunk without its tag is read as CSS when its first line is a
-# selector, @apply, or a declaration that looks like CSS (a hyphenated property,
-# or a value with a unit, var() or #hex). A bare `color: red;` is read as
-# TypeScript.
+#   <script>    TypeScript (TypeScript Code), with or without lang="ts"
+#   <template>  HTML, with {{ }} and :prop / @event / v-* bindings as TypeScript
+#   <style>     CSS Code (nesting, @apply)
+#
+# Delta only sees the lines in each hunk, so a hunk usually starts inside one of
+# those blocks without its opening tag. The first line decides which block it's in:
+# markup, {{ }} or an attribute line means the template; a selector, @apply or a
+# CSS-looking declaration means the style; anything else is script. When the
+# block's closing tag shows up, the rest of the hunk is read normally.
 name: Vue Code
 file_extensions:
   - vue
-scope: source.vue.code
+scope: text.html.vue.code
+
+variables:
+  # A <style> declaration: TypeScript names can't have a hyphen, and its values
+  # don't have CSS units, var() or #hex colours.
+  css_declaration: '-?[a-z]+(?:-[a-z]+)+:\s|[a-z]+:\s[^''"]*(?:\d(?:px|r?em|%|v[hw]|s|ms|deg|fr)\b|var\(|#[0-9a-fA-F]{3}|!important)'
+  css_selector: '(?!\.\.\.)[.#&:][\w&:.#-][^(=;]*[{,]\s*$'
 
 contexts:
   main:
     - match: '(?=^\s*</?(?:script|template|style)\b)'
-      push: scope:text.html.vue
-    # A tag, {{ }}, a lone > or />, or an attribute line like :delay-ms="600"
+      set: component
     - match: '(?=^\s*(?:<[a-zA-Z!/]|\{\{|/?>\s*$|[:@#]?[a-zA-Z][\w:.-]*="))'
-      push: vue-template
-    # A <style> hunk: a selector line like `.card {` or `&:hover,`, or @apply
-    - match: '(?=^\s*(?:(?!\.\.\.)[.#&:][\w&:.#-][^(=;]*[{,]\s*$|@apply\b))'
-      push: scope:source.css.code
-    # A <style> hunk starting on a declaration. TypeScript names can't have a
-    # hyphen, and its values don't have CSS units, var() or #hex colours.
-    - match: '(?=^\s*(?:-?[a-z]+(?:-[a-z]+)+:\s|[a-z]+:\s[^''"]*(?:\d(?:px|r?em|%|v[hw]|s|ms|deg|fr)\b|var\(|#[0-9a-fA-F]{3}|!important)))'
-      push: scope:source.css.code
+      set: [component, template-body]
+    - match: '(?=^\s*(?:{{css_selector}}|@apply\b|{{css_declaration}}))'
+      set: [component, style-body]
+    - match: ''
+      set: [component, script-body]
+
+  # The top level of the file: the three blocks and comments between them.
+  component:
+    - match: '<!--'
+      scope: punctuation.definition.comment.begin.html
+      push: html-comment
+    - match: '(<)(script)\b'
+      captures:
+        1: punctuation.definition.tag.begin.html
+        2: entity.name.tag.script.html
+      push: [script-body, open-tag-rest]
+    - match: '(<)(style)\b'
+      captures:
+        1: punctuation.definition.tag.begin.html
+        2: entity.name.tag.style.html
+      push: [style-body, open-tag-rest]
+    - match: '(<)(template)\b'
+      captures:
+        1: punctuation.definition.tag.begin.html
+        2: entity.name.tag.template.html
+      push: [template-body, open-tag-rest]
+    - match: '(</)(script|style|template)\s*(>)'
+      captures:
+        1: punctuation.definition.tag.begin.html
+        2: entity.name.tag.html
+        3: punctuation.definition.tag.end.html
+
+  html-comment:
+    - meta_scope: comment.block.html
+    - match: '-->'
+      scope: punctuation.definition.comment.end.html
+      pop: true
+
+  # The attributes and > of an opening <script>, <style> or <template> tag.
+  open-tag-rest:
+    - match: '>'
+      scope: punctuation.definition.tag.end.html
+      pop: true
+    - match: '([\w:-]+)(=)'
+      captures:
+        1: entity.other.attribute-name.html
+        2: punctuation.separator.key-value.html
+    - match: '[\w:-]+'
+      scope: entity.other.attribute-name.html
+    - match: '"[^"]*"'
+      scope: string.quoted.double.html
+    - match: "'[^']*'"
+      scope: string.quoted.single.html
+
+  script-body:
+    - match: '(?=</script\s*>)'
+      pop: true
     - match: ''
       push: scope:source.ts.code
+      with_prototype:
+        - match: '(?=</script\s*>)'
+          pop: true
 
-  # HTML with {{ }} interpolations read as TypeScript.
-  vue-template:
+  style-body:
+    - match: '(?=</style\s*>)'
+      pop: true
+    - match: ''
+      push: scope:source.css.code
+      with_prototype:
+        - match: '(?=</style\s*>)'
+          pop: true
+
+  # Nested <template v-if> tags are indented, so only a </template> at the start
+  # of a line closes the block.
+  template-body:
+    - match: '(?=^</template\s*>)'
+      pop: true
     - match: ''
       push: scope:text.html.basic
       with_prototype:
+        - match: '(?=^</template\s*>)'
+          pop: true
         - match: '\{\{'
           scope: punctuation.section.embedded.begin.vue
-          push: vue-interpolation
+          push: interpolation
+        # :prop="…", @event="…", #slot="…", v-if="…": the value is TypeScript
+        - match: '(?<=\s)((?:[:@#]|v-)[\w:.\[\]-]*)(=)(")'
+          captures:
+            1: entity.other.attribute-name.vue
+            2: punctuation.separator.key-value.html
+            3: punctuation.definition.string.begin.html
+          push: binding-value
 
-  vue-interpolation:
+  interpolation:
     - match: '\}\}'
       scope: punctuation.section.embedded.end.vue
       pop: true
@@ -51,4 +130,14 @@ contexts:
       push: scope:source.ts
       with_prototype:
         - match: '(?=\}\})'
+          pop: true
+
+  binding-value:
+    - match: '"'
+      scope: punctuation.definition.string.end.html
+      pop: true
+    - match: ''
+      push: scope:source.ts
+      with_prototype:
+        - match: '(?=")'
           pop: true

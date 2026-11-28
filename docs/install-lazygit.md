@@ -4,7 +4,8 @@ Sets up lazygit to show diffs through delta, using the `joel` theme. You also ge
 
 - **A side-by-side toggle:** single pane by default, `|` switches.
 - **Your JetBrains Monokai colours** for code in diffs.
-- **PHP, Blade and Vue highlighting:** works even in hunks from the middle of a file.
+- **Highlighting that works mid-file:** PHP, Blade, Vue, TypeScript, JavaScript, CSS/PostCSS, HTML, Python, C,
+  C++, Rust, Java, Kotlin and Swift, even in hunks from the middle of a file.
 
 The configs live in this repo and get symlinked into place:
 
@@ -13,7 +14,7 @@ The configs live in this repo and get symlinked into place:
 | `lazygit/config.yml` | Lazygit config: the delta renderers and a narrower side panel |
 | `git/themes.gitconfig` | The `joel` delta theme: diff colours and layout |
 | `bat/themes/Joels Monokai.tmTheme` | Code colours, from `colorschemes/jetbrains/joels-monokai.icls` |
-| `bat/syntaxes/` | Custom PHP/Blade, Vue, TypeScript and CSS/PostCSS syntaxes |
+| `bat/syntaxes/` | Custom syntaxes: PHP/Blade, Vue, TypeScript/JS, CSS/PostCSS, C, C++, Rust, Python, Swift |
 
 Delta loads the bat theme and syntaxes from bat's cache.
 
@@ -86,10 +87,10 @@ Check that both are loaded:
 
 ```bash
 bat --list-themes | grep 'Joels Monokai'
-delta --list-languages | grep -E 'PHP Code|Vue Code|TypeScript Code|CSS Code'
+delta --list-languages | grep -c ' Code '
 ```
 
-All five names should print.
+The theme name should print, and the count should be `9`: one per file in `bat/syntaxes/`.
 
 **Rebuild the cache** with `bat cache --build` after you edit the theme or a syntax, or upgrade bat. Otherwise the
 change won't show up.
@@ -138,13 +139,13 @@ The custom syntaxes guess from the hunk's first line instead:
 | `.php` | `<?php` | A normal PHP template |
 | `.php` | `*` (inside a docblock) | A comment, then PHP |
 | `.php` | anything else | PHP code |
-| `.vue` | `<script>`, `<template>` or `<style>` | The stock Vue syntax |
-| `.vue` | a tag, `{{`, or `:attr="…"` | Template (HTML plus `{{ }}`) |
-| `.vue` | a selector, `@apply`, or a CSS-looking declaration | CSS, as below |
-| `.vue` | anything else | TypeScript, as below |
-| `.ts` | `*` (inside a docblock) | A comment, then TypeScript |
-| `.ts` | `name?: Type` (inside an interface) | Interface members, then TypeScript after the closing `}` |
-| `.ts` | anything else | The stock TypeScript syntax |
+| `.vue` | `<script>`, `<template>` or `<style>` | The whole component, block by block (below) |
+| `.vue` | a tag, `{{`, or `:attr="…"` | Template |
+| `.vue` | a selector, `@apply`, or a CSS-looking declaration | Style (CSS, as below) |
+| `.vue` | anything else | Script (TypeScript, as below) |
+| `.ts`, `.js` | `*` (inside a docblock) | A comment, then TypeScript |
+| `.ts`, `.js` | `name?: Type` (inside an interface) | Interface members, then TypeScript after the closing `}` |
+| `.ts`, `.js` | anything else | The stock TypeScript syntax |
 | `.css`, `.pcss` | a `*/` with no `/*` before it, or a `*` line | A comment, then CSS |
 | `.css`, `.pcss` | anything else | CSS, read line by line (below) |
 
@@ -160,8 +161,31 @@ by its shape:
 
 It also covers PostCSS's `//` comments and `$variables`, and Tailwind's `--spacing()`-style functions.
 
-In Vue, a declaration counts as CSS if the property has a hyphen (`min-width`), or the value has a unit, `var()`,
-a `#hex` colour or `!important`. TypeScript names can't contain hyphens and its values don't look like that.
+The Vue syntax reads the whole component itself, so every block is coloured, not just the one the hunk starts in:
+
+- **`<script>`** is TypeScript, with or without `lang="ts"`.
+- **`<template>`** is HTML. `{{ }}` and bindings like `:prop="…"`, `@click="…"` and `v-if="…"` are TypeScript.
+- **`<style>`** uses the CSS syntax.
+
+A declaration counts as CSS if the property has a hyphen (`min-width`), or the value has a unit, `var()`, a `#hex`
+colour or `!important`. TypeScript names can't contain hyphens and its values don't look like that.
+
+### Other languages
+
+These wrap or replace a stock syntax so the theme can tell things apart:
+
+| Syntax | Files | What it adds |
+|---|---|---|
+| C Code, C++ Code | `.c`, `.h`, `.cpp`, `.hpp` … | Built-in types (`int`, `char`, `void`) get their own scope, so they're italic cyan while `struct` and `typedef` stay pink. `ALL_CAPS(…)` calls are macros |
+| Rust Code | `.rs` | Primitives (`i32`, `str`) apart from `let`/`const`; CamelCase names and `T` are types; `Type::call()` is a call; `&self` is a keyword |
+| Python Code | `.py`, `.pyi` | `self` and `cls` in a parameter list are grey |
+| Swift Code | `.swift` | Replaces bat's thin Swift syntax: declarations, types, calls, `from url:` labels, attributes, `#if`, `\(…)` interpolation |
+| TypeScript Code | `.js`, `.mjs`, `.cjs` | Plain JavaScript uses the TypeScript syntax. Bat's Babel syntax scopes `import` and `export` as operators. `.jsx` stays on Babel |
+
+Java, Kotlin and HTML use the stock syntaxes. The theme colours them from the scheme's `JAVA.*`, `KOTLIN_*` and
+`HTML_*` settings.
+
+The C, C++ and Rust wrappers skip comments and strings, so `int` in `// returns an int` stays a comment.
 
 Blade is handled by the PHP syntax because delta picks a syntax by the last extension only, so `.blade.php` counts
 as `.php`.
@@ -178,7 +202,7 @@ as `.php`.
 
 - **Code colours look like stock Monokai, or delta warns about `Joels Monokai`:** bat's cache is missing the
   theme. Run `bat cache --build`, then check step 3.
-- **No highlighting in PHP, Vue, TypeScript or CSS diffs:** run `bat cache --build`, then check step 3's `delta --list-languages`.
+- **No highlighting for a language with a custom syntax:** run `bat cache --build`, then check step 3's `delta --list-languages`.
 - **Changing a colour:** edit `bat/themes/Joels Monokai.tmTheme` for code, or `git/themes.gitconfig` for diff
   backgrounds and line numbers. Rebuild the cache after a theme edit.
 - **The wrong language on one hunk:** that hunk's first line fooled the guess. Show more context lines with `}`

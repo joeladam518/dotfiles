@@ -262,6 +262,333 @@
             </dict>
         </dict>
 
+        <!--
+            Language details, from the scheme's language pages (PY.*, OC.*, org.rust.*,
+            JAVA.*, KOTLIN_*, SWIFT_*, JS.*). Selectors name the language where the
+            same scope means different things elsewhere.
+        -->
+
+        <!-- Annotations, decorators and attributes (DEFAULT_METADATA) -->
+        <dict>
+            <key>name</key>
+            <string>Annotation</string>
+            <key>scope</key>
+            <string>variable.annotation, punctuation.definition.annotation, entity.name.annotation, storage.modifier.attribute, punctuation.definition.attribute</string>
+            <key>settings</key>
+            <dict>
+                <key>foreground</key>
+                <string>#DC9867</string>
+                <key>fontStyle</key>
+                <string>bold italic</string>
+            </dict>
+        </dict>
+
+        <!-- this, super, self, it (JS/OC/SWIFT this-super, KOTLIN closure parameter) -->
+        <dict>
+            <key>name</key>
+            <string>This and self</string>
+            <key>scope</key>
+            <string>variable.language</string>
+            <key>settings</key>
+            <dict>
+                <key>foreground</key>
+                <string>#A0A0A0</string>
+                <key>fontStyle</key>
+                <string>italic</string>
+            </dict>
+        </dict>
+        <dict>
+            <key>name</key>
+            <string>Python and Rust self (PY.SELF_PARAMETER, org.rust.SELF_EXPRESSION)</string>
+            <key>scope</key>
+            <string>variable.language.python, variable.language.rust</string>
+            <key>settings</key>
+            <dict>
+                <key>foreground</key>
+                <string>#A0A0A0</string>
+                <key>fontStyle</key>
+                <string></string>
+            </dict>
+        </dict>
+        <dict>
+            <key>name</key>
+            <string>Java this and super (JAVA.THIS_SUPER)</string>
+            <key>scope</key>
+            <string>variable.language.java</string>
+            <key>settings</key>
+            <dict>
+                <key>foreground</key>
+                <string>#A5AAAF</string>
+                <key>fontStyle</key>
+                <string></string>
+            </dict>
+        </dict>
+        <dict>
+            <key>name</key>
+            <string>PHP $this (a plain variable in the scheme)</string>
+            <key>scope</key>
+            <string>variable.language.php</string>
+            <key>settings</key>
+            <dict>
+                <key>foreground</key>
+                <string>#DCDCDC</string>
+                <key>fontStyle</key>
+                <string></string>
+            </dict>
+        </dict>
+
+        <!-- Built-in types in C, C++ and Rust (OC.BUILTIN_TYPE_KEYWORD, org.rust.PRIMITIVE_TYPE) -->
+        <dict>
+            <key>name</key>
+            <string>Primitive type</string>
+            <key>scope</key>
+            <string>storage.type.primitive.c, storage.type.primitive.c++, storage.type.primitive.rust</string>
+            <key>settings</key>
+            <dict>
+                <key>foreground</key>
+                <string>#78DCE8</string>
+                <key>fontStyle</key>
+                <string>italic</string>
+            </dict>
+        </dict>
+
+        <!-- More type names: structs, enums, traits, interfaces -->
+        <dict>
+            <key>name</key>
+            <string>Type name</string>
+            <key>scope</key>
+            <string>entity.name.struct, entity.name.enum, entity.name.union, entity.name.trait, entity.name.impl, entity.name.interface</string>
+            <key>settings</key>
+            <dict>
+                <key>foreground</key>
+                <string>#78DCE8</string>
+            </dict>
+        </dict>
+        <dict>
+            <key>name</key>
+            <string>Typedef (OC.TYPEDEF)</string>
+            <key>scope</key>
+            <string>entity.name.type.typedef</string>
+            <key>settings</key>
+            <dict>
+                <key>foreground</key>
+                <string>#73B9F0</string>
+            </dict>
+        </dict>
+
+        <!-- Namespaces, packages and modules (OC.NAMESPACE_LIKE, org.rust.MODULE) -->
+        <dict>
+            <key>name</key>
+            <string>Namespace</string>
+            <key>scope</key>
+            <string>entity.name.namespace, entity.name.module</string>
+            <key>settings</key>
+            <dict>
+                <key>foreground</key>
+                <string>#D5D5D5</string>
+            </dict>
+        </dict>
+
+        <!-- Preprocessor and compiler directives (OC.DIRECTIVE, SWIFT_DIRECTIVE) -->
+        <dict>
+            <key>name</key>
+            <string>Directive</string>
+            <key>scope</key>
+            <string>source.c keyword.control.import, source.c++ keyword.control.import, keyword.control.directive</string>
+            <key>settings</key>
+            <dict>
+                <key>foreground</key>
+                <string>#D75F00</string>
+            </dict>
+        </dict>
+
+        <!-- C macros (OC.MACRONAME) and Rust macros (org.rust.MACRO) -->
+        <dict>
+            <key>name</key>
+            <string>C macro</string>
+            <key>scope</key>
+            <string>entity.name.function.preprocessor, entity.name.constant.preprocessor, variable.function.assumed-macro</string>
+            <key>settings</key>
+            <dict>
+                <key>foreground</key>
+                <string>#5FAF5F</string>
+                <key>fontStyle</key>
+                <string>bold</string>
+            </dict>
+        </dict>
+        <dict>
+            <key>name</key>
+            <string>Rust macro</string>
+            <key>scope</key>
+            <string>support.macro.rust, entity.name.macro.rust</string>
+            <key>settings</key>
+            <dict>
+                <key>foreground</key>
+                <string>#FC618D</string>
+            </dict>
+        </dict>
+
+        <!-- C and C++ struct fields (OC.STRUCT_FIELD) -->
+        <dict>
+            <key>name</key>
+            <string>Struct field</string>
+            <key>scope</key>
+            <string>variable.other.member.c, variable.other.readwrite.member.c++</string>
+            <key>settings</key>
+            <dict>
+                <key>foreground</key>
+                <string>#00AFAF</string>
+            </dict>
+        </dict>
+
+        <!-- Rust constants and lifetimes (org.rust.CONSTANT, org.rust.LIFETIME) -->
+        <dict>
+            <key>name</key>
+            <string>Rust constant and lifetime</string>
+            <key>scope</key>
+            <string>constant.other.rust, storage.modifier.lifetime.rust</string>
+            <key>settings</key>
+            <dict>
+                <key>foreground</key>
+                <string>#D5D5D5</string>
+            </dict>
+        </dict>
+        <dict>
+            <key>name</key>
+            <string>Format placeholder (OC.FORMAT_TOKEN, org.rust.FORMAT_SPECIFIER)</string>
+            <key>scope</key>
+            <string>constant.other.placeholder</string>
+            <key>settings</key>
+            <dict>
+                <key>foreground</key>
+                <string>#AB9DF2</string>
+            </dict>
+        </dict>
+
+        <!-- Named constants (Java static finals, enum constants) -->
+        <dict>
+            <key>name</key>
+            <string>Named constant</string>
+            <key>scope</key>
+            <string>entity.name.constant</string>
+            <key>settings</key>
+            <dict>
+                <key>foreground</key>
+                <string>#AB9DF2</string>
+            </dict>
+        </dict>
+
+        <!-- Labels (DEFAULT_LABEL, OC.LABEL, KOTLIN_LABEL) -->
+        <dict>
+            <key>name</key>
+            <string>Label</string>
+            <key>scope</key>
+            <string>entity.name.label</string>
+            <key>settings</key>
+            <dict>
+                <key>foreground</key>
+                <string>#FFAF00</string>
+            </dict>
+        </dict>
+
+        <!-- String prefixes like Python's f"" and b"" belong to the string -->
+        <dict>
+            <key>name</key>
+            <string>String prefix</string>
+            <key>scope</key>
+            <string>storage.type.string</string>
+            <key>settings</key>
+            <dict>
+                <key>foreground</key>
+                <string>#E6DA74</string>
+            </dict>
+        </dict>
+
+        <!-- Python: dunder names, keyword arguments, and/or/not -->
+        <dict>
+            <key>name</key>
+            <string>Python dunder (PY.PREDEFINED_DEFINITION)</string>
+            <key>scope</key>
+            <string>support.function.magic.python, support.variable.magic.python</string>
+            <key>settings</key>
+            <dict>
+                <key>foreground</key>
+                <string>#A7E22E</string>
+            </dict>
+        </dict>
+        <dict>
+            <key>name</key>
+            <string>Keyword argument (PY.KEYWORD_ARGUMENT, SWIFT_EXTERNAL_PARAMETER)</string>
+            <key>scope</key>
+            <string>meta.function-call.arguments variable.parameter.python, variable.parameter.external.swift</string>
+            <key>settings</key>
+            <dict>
+                <key>foreground</key>
+                <string>#DC9867</string>
+            </dict>
+        </dict>
+        <dict>
+            <key>name</key>
+            <string>Python word operators</string>
+            <key>scope</key>
+            <string>keyword.operator.logical.python</string>
+            <key>settings</key>
+            <dict>
+                <key>foreground</key>
+                <string>#FC618D</string>
+            </dict>
+        </dict>
+
+        <!-- TypeScript: decorators, enum members, new -->
+        <dict>
+            <key>name</key>
+            <string>TypeScript decorator</string>
+            <key>scope</key>
+            <string>punctuation.decorator, meta.decorator entity.name.function, meta.decorator variable.other.readwrite</string>
+            <key>settings</key>
+            <dict>
+                <key>foreground</key>
+                <string>#DC9867</string>
+                <key>fontStyle</key>
+                <string>bold italic</string>
+            </dict>
+        </dict>
+        <dict>
+            <key>name</key>
+            <string>Enum member (OC.ENUM_CONST, KOTLIN_ENUM_ENTRY, SWIFT_ENUM_VALUE)</string>
+            <key>scope</key>
+            <string>variable.other.enummember</string>
+            <key>settings</key>
+            <dict>
+                <key>foreground</key>
+                <string>#AB9DF2</string>
+            </dict>
+        </dict>
+        <dict>
+            <key>name</key>
+            <string>new</string>
+            <key>scope</key>
+            <string>keyword.operator.new</string>
+            <key>settings</key>
+            <dict>
+                <key>foreground</key>
+                <string>#FC618D</string>
+            </dict>
+        </dict>
+
+        <!-- Regular expressions (JS.REGEXP) -->
+        <dict>
+            <key>name</key>
+            <string>Regex</string>
+            <key>scope</key>
+            <string>string.regexp</string>
+            <key>settings</key>
+            <dict>
+                <key>foreground</key>
+                <string>#6897BB</string>
+            </dict>
+        </dict>
+
         <!-- Markdown -->
         <dict>
             <key>name</key>

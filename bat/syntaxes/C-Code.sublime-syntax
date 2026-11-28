@@ -1,0 +1,65 @@
+%YAML 1.2
+---
+# C for diffs (delta, bat): the stock C syntax, with built-in types told apart.
+#
+# The stock syntax gives int, char and void the same scope as struct, enum and
+# typedef (storage.type.c), so a theme can't colour them differently. This marks
+# the built-in types as storage.type.primitive.c, outside comments and strings.
+name: C Code
+file_extensions:
+  - c
+  - h
+scope: source.c.code
+
+variables:
+  primitive: '(?:void|bool|_Bool|char|short|int|long|float|double|signed|unsigned|_Complex|_Imaginary|size_t|ssize_t|ptrdiff_t|wchar_t|u?int(?:8|16|32|64|ptr|max)_t)'
+
+contexts:
+  main:
+    - match: ''
+      push: scope:source.c
+      with_prototype:
+        - include: guard
+
+  # Comments and strings are matched first, so their text is left alone.
+  guard:
+    - match: '//'
+      scope: punctuation.definition.comment.c
+      push: line-comment
+    - match: '/\*'
+      scope: punctuation.definition.comment.c
+      push: block-comment
+    - match: '(?<![\w])(?:L|u8|u|U)?"'
+      scope: punctuation.definition.string.begin.c
+      push: string
+    - match: '\b{{primitive}}\b'
+      scope: storage.type.primitive.c
+    # ALL_CAPS(...) is a macro call by convention.
+    - match: '\b[A-Z][A-Z0-9_]*(?=\s*\()'
+      scope: variable.function.assumed-macro.c
+
+  line-comment:
+    - meta_include_prototype: false
+    - meta_scope: comment.line.double-slash.c
+    - match: '$\n?'
+      pop: true
+
+  block-comment:
+    - meta_include_prototype: false
+    - meta_scope: comment.block.c
+    - match: '\*/'
+      scope: punctuation.definition.comment.c
+      pop: true
+
+  string:
+    - meta_include_prototype: false
+    - meta_scope: string.quoted.double.c
+    - match: '"'
+      scope: punctuation.definition.string.end.c
+      pop: true
+    - match: '\\(?:[abefnrtv''"?\\]|[0-7]{1,3}|x\h+|u\h{4}|U\h{8})'
+      scope: constant.character.escape.c
+    - match: '%(?:\d+\$)?[-+ #0]*(?:\d+|\*)?(?:\.(?:\d+|\*))?(?:hh|h|ll|l|j|z|t|L)?[diouxXeEfFgGaAcspn%]'
+      scope: constant.other.placeholder.c
+    - match: '$'
+      pop: true

@@ -1,0 +1,79 @@
+%YAML 1.2
+---
+# HTML for diffs (delta, bat): the stock HTML syntax, with <style> blocks read as
+# CSS Code (nesting, @apply, and the theme's CSS colours) instead of stock CSS.
+#
+# Delta only sees the lines in each hunk, so a hunk can start inside a <style>
+# block without its opening tag. The first line decides: a selector, a CSS at-rule
+# or a declaration means the hunk starts in the style block; anything else is HTML.
+# When </style> shows up, the rest of the hunk is read as HTML.
+#
+# PHP Code reuses the html and style-body contexts for Blade templates.
+name: HTML Code
+file_extensions:
+  - html
+  - htm
+scope: text.html.code
+
+variables:
+  # Tags that start a selector line. A tag only counts when a selector follows it
+  # (body {, ul li, a:hover, p.lead), so a line of text that starts with "a" doesn't.
+  html_tag: '(?:html|body|main|header|footer|nav|section|article|aside|div|span|p|a|h[1-6]|ul|ol|li|img|svg|path|button|input|textarea|select|label|form|table|thead|tbody|tr|th|td|code|pre|blockquote|strong|em|small|hr|figure|figcaption|video|canvas|iframe|dialog|details|summary)'
+  css_selector: '(?:[.#][a-z_-][\w-]*(?![\w-]*\()|::?[a-z][\w-]*|{{html_tag}}(?=\s*[{,]|[.#\[]|:[a-z]|\s+[>+~]|\s+{{html_tag}}\b))[^=;$]*[{,]\s*$'
+  css_at_rule: '@(?:media|font-face|keyframes|supports|import|layer|container|property|page|charset|namespace|apply|tailwind|theme|utility|variant|custom-variant)\b'
+  # A declaration: name: value; with balanced brackets, or a value with a CSS unit,
+  # var() or a #hex colour.
+  css_declaration: '(?!default:)-?[a-z]+(?:-[a-z]+)*:\s+(?:[^;()''"]|''[^'']*''|"[^"]*"|\([^()]*\))+;\s*$|[a-z]+(?:-[a-z]+)*:\s[^''"]*(?:\d(?:(?:px|r?em|v[hw]|s|ms|deg|fr)\b|%)|var\(|#[0-9a-fA-F]{3})'
+
+contexts:
+  main:
+    # Blank lines, lone closing brackets and one-line comments fit anywhere, so
+    # they're skipped; the first telling line decides.
+    - match: '^\s*\n'
+    - match: '^\s*[})\]]+[;,]?\s*\n'
+      scope: punctuation.section.block.end.html
+    - match: '^\s*/\*.*?\*/\s*\n'
+      scope: comment.block.css
+    - match: '(?=^\s*(?:{{css_selector}}|{{css_at_rule}}|{{css_declaration}}))'
+      set: [html, style-body]
+    # It waits for a real character: an empty match would fire at the end of a
+    # skipped line, before the next line is read.
+    - match: '(?=^\s*\S)'
+      set: html
+
+  # Stock HTML, with <style> handed to CSS Code.
+  html:
+    - match: ''
+      push: scope:text.html.basic
+      with_prototype:
+        - match: '(<)(style)\b'
+          captures:
+            1: punctuation.definition.tag.begin.html
+            2: entity.name.tag.style.html
+          push: [style-body, style-tag-rest]
+
+  # The attributes and > of the opening <style> tag.
+  style-tag-rest:
+    - match: '>'
+      scope: punctuation.definition.tag.end.html
+      pop: true
+    - match: '([\w:-]+)(=)'
+      captures:
+        1: entity.other.attribute-name.html
+        2: punctuation.separator.key-value.html
+    - match: '[\w:-]+'
+      scope: entity.other.attribute-name.html
+    - match: '"[^"]*"'
+      scope: string.quoted.double.html
+    - match: "'[^']*'"
+      scope: string.quoted.single.html
+
+  # CSS up to </style>, which is left for HTML to read.
+  style-body:
+    - match: '(?=</style\s*>)'
+      pop: true
+    - match: ''
+      push: scope:source.css.code
+      with_prototype:
+        - match: '(?=</style\s*>)'
+          pop: true

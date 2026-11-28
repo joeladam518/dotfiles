@@ -20,20 +20,54 @@ scope: text.html.vue.code
 
 variables:
   # A <style> declaration: TypeScript names can't have a hyphen, and its values
-  # don't have CSS units, var() or #hex colours.
-  css_declaration: '-?[a-z]+(?:-[a-z]+)+:\s|[a-z]+:\s[^''"]*(?:\d(?:px|r?em|%|v[hw]|s|ms|deg|fr)\b|var\(|#[0-9a-fA-F]{3}|!important)'
-  css_selector: '(?!\.\.\.)[.#&:][\w&:.#-][^(=;]*[{,]\s*$'
+  # don't have CSS units, var() or #hex colours, start with an unquoted keyword
+  # like center or none, or end in a bare number.
+  css_declaration: '{{css_hyphenated}}|{{css_measured}}|{{css_keyword_value}}|{{css_number_value}}'
+  css_hyphenated: '-?[a-z]+(?:-[a-z]+)+:\s'
+  css_measured: '[a-z]+:\s[^''"]*(?:\d(?:(?:px|r?em|v[hw]|s|ms|deg|fr)\b|%)|var\(|#[0-9a-fA-F]{3}|!important)'
+  # opacity: 0.35; z-index: 10; (a TypeScript type is a name, not a bare number)
+  css_number_value: '[a-z]+:\s-?[\d.]+;\s*$'
+  css_keyword_value: '[a-z]+:\s(?:none|auto|inherit|initial|unset|center|block|flex|grid|inline(?:-[a-z]+)?|absolute|relative|fixed|sticky|hidden|visible|pointer|transparent|currentColor|bold|normal|solid|dashed|nowrap|wrap)\b[^''"]*;'
+  # A selector line ends in { or a comma. A TypeScript chain like .then(x => { ends
+  # that way too, but there the name runs straight into its (.
+  css_selector: '(?:[.#][\w-]+(?![\w-]*\()|&|:)[^=;]*[{,]\s*$'
+  # A block tag at the start of a line always ends the block before it, so one
+  # wrong guess about where a hunk starts can't run past it.
+  block_edge: '^</?(?:script|style|template)\b'
 
 contexts:
   main:
+    # Blank lines and lone closing brackets (}, ); and the like) at the start of a
+    # hunk fit any block, so they're skipped; the first telling line decides.
+    - match: '^\s*\n'
+    - match: '^\s*[})\]]+[;,]?\s*\n'
+      scope: punctuation.section.block.end.vue
+    # So do comments: script and style both use /* */ and //.
+    - match: '^\s*(?:/\*.*?\*/|//.*)\s*\n'
+      scope: comment.block.vue
+    - match: '^\s*/\*'
+      scope: punctuation.definition.comment.begin.vue
+      push: lead-comment
     - match: '(?=^\s*</?(?:script|template|style)\b)'
       set: component
-    - match: '(?=^\s*(?:<[a-zA-Z!/]|\{\{|/?>\s*$|[:@#]?[a-zA-Z][\w:.-]*="))'
+    # An attribute line or a lone /> means the hunk starts inside a tag.
+    - match: '(?=^\s*(?:/?>\s*$|[:@#]?[a-zA-Z][\w:.-]*="))'
+      set: [component, template-body, tag-attributes]
+    - match: '(?=^\s*(?:<[a-zA-Z!/]|\{\{))'
       set: [component, template-body]
     - match: '(?=^\s*(?:{{css_selector}}|@apply\b|{{css_declaration}}))'
       set: [component, style-body]
-    - match: ''
+    # Anything else is script. It waits for a real character: an empty match
+    # would fire at the end of a skipped line, before the next line is read.
+    - match: '(?=^\s*\S)'
       set: [component, script-body]
+
+  # A /* comment that runs over several lines, before the hunk's block is known.
+  lead-comment:
+    - meta_scope: comment.block.vue
+    - match: '\*/\s*\n?'
+      scope: punctuation.definition.comment.end.vue
+      pop: true
 
   # The top level of the file: the three blocks and comments between them.
   component:
@@ -84,32 +118,32 @@ contexts:
       scope: string.quoted.single.html
 
   script-body:
-    - match: '(?=</script\s*>)'
+    - match: '(?=</script\s*>|{{block_edge}})'
       pop: true
     - match: ''
       push: scope:source.ts.code
       with_prototype:
-        - match: '(?=</script\s*>)'
+        - match: '(?=</script\s*>|{{block_edge}})'
           pop: true
 
   style-body:
-    - match: '(?=</style\s*>)'
+    - match: '(?=</style\s*>|{{block_edge}})'
       pop: true
     - match: ''
       push: scope:source.css.code
       with_prototype:
-        - match: '(?=</style\s*>)'
+        - match: '(?=</style\s*>|{{block_edge}})'
           pop: true
 
-  # Nested <template v-if> tags are indented, so only a </template> at the start
-  # of a line closes the block.
+  # Nested <template v-if> tags are indented, so only a block tag at the start of
+  # a line closes the block.
   template-body:
-    - match: '(?=^</template\s*>)'
+    - match: '(?={{block_edge}})'
       pop: true
     - match: ''
       push: scope:text.html.basic
       with_prototype:
-        - match: '(?=^</template\s*>)'
+        - match: '(?={{block_edge}})'
           pop: true
         - match: '\{\{'
           scope: punctuation.section.embedded.begin.vue
@@ -121,6 +155,28 @@ contexts:
             2: punctuation.separator.key-value.html
             3: punctuation.definition.string.begin.html
           push: binding-value
+
+  # The rest of a tag whose start is above the hunk: attributes up to > or />.
+  tag-attributes:
+    - match: '/?>'
+      scope: punctuation.definition.tag.end.html
+      pop: true
+    - match: '((?:[:@#]|v-)[\w:.\[\]-]*)(=)(")'
+      captures:
+        1: entity.other.attribute-name.vue
+        2: punctuation.separator.key-value.html
+        3: punctuation.definition.string.begin.html
+      push: binding-value
+    - match: '([\w:.-]+)(=)'
+      captures:
+        1: entity.other.attribute-name.html
+        2: punctuation.separator.key-value.html
+    - match: '[\w:.-]+'
+      scope: entity.other.attribute-name.html
+    - match: '"[^"]*"'
+      scope: string.quoted.double.html
+    - match: "'[^']*'"
+      scope: string.quoted.single.html
 
   interpolation:
     - match: '\}\}'

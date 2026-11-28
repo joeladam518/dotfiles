@@ -37,8 +37,9 @@ contexts:
       scope: keyword.control.at-rule.css
       push: at-rule-prelude
     # A declaration: the colon is followed by a space or the end of the line,
-    # which tells `color: red` apart from the selector `a:hover`.
-    - match: '^\s*(--[\w-]+|-?[a-zA-Z][\w-]*)\s*(:)(?=\s|$)'
+    # which tells `color: red` apart from the selector `a:hover`. It starts a line,
+    # or follows { or ; in a one-line rule like `.a { color: red; }`.
+    - match: '(?:^|(?<=[{;]))\s*(--[\w-]+|-?[a-zA-Z][\w-]*)\s*(:)(?=\s|$)'
       captures:
         1: support.type.property-name.css
         2: punctuation.separator.key-value.css
@@ -139,8 +140,13 @@ contexts:
       scope: keyword.other.important.css
     - match: '#[0-9a-fA-F]{3,8}\b'
       scope: constant.other.color.rgb-value.css
-    - match: '(?<![\w-])[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?(?:%|[a-zA-Z]+)?'
-      scope: constant.numeric.css
+    # 1.4em: the number is a number, the unit is coloured like a value keyword and
+    # % like an operator, as in JetBrains.
+    - match: '(?<![\w-])([-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?)(?:(%)|([a-zA-Z]+))?'
+      captures:
+        1: constant.numeric.css
+        2: keyword.other.unit.percentage.css
+        3: keyword.other.unit.css
     - match: '(url)(\()'
       captures:
         1: support.function.url.css

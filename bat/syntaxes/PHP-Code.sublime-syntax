@@ -8,23 +8,43 @@
 # PHP template, and anything else is read as PHP code.
 #
 # It also covers .blade.php files, since delta picks a syntax by the last
-# extension only.
+# extension only. A Blade template's <style> blocks are read as CSS Code, and a
+# hunk that starts inside one is caught by its first line, as in HTML Code.
 name: PHP Code
 file_extensions:
   - php
 scope: source.php.code
 
+variables:
+  # The same guesses as HTML Code: a selector, a CSS at-rule or a declaration.
+  # PHP never starts a line with one: its names have no hyphens, and a selector's
+  # tag needs a selector after it.
+  html_tag: '(?:html|body|main|header|footer|nav|section|article|aside|div|span|p|a|h[1-6]|ul|ol|li|img|svg|path|button|input|textarea|select|label|form|table|thead|tbody|tr|th|td|code|pre|blockquote|strong|em|small|hr|figure|figcaption|video|canvas|iframe|dialog|details|summary)'
+  css_selector: '(?:[.#][a-z_-][\w-]*(?![\w-]*\()|::?[a-z][\w-]*|{{html_tag}}(?=\s*[{,]|[.#\[]|:[a-z]|\s+[>+~]|\s+{{html_tag}}\b))[^=;$]*[{,]\s*$'
+  css_at_rule_name: '(?:media|font-face|keyframes|supports|import|layer|container|property|page|charset|namespace|apply|tailwind|theme|utility|variant|custom-variant)\b'
+  css_declaration: '(?!default:)-?[a-z]+(?:-[a-z]+)*:\s+(?:[^;()''"]|''[^'']*''|"[^"]*"|\([^()]*\))+;\s*$|[a-z]+(?:-[a-z]+)*:\s[^''"]*(?:\d(?:(?:px|r?em|v[hw]|s|ms|deg|fr)\b|%)|var\(|#[0-9a-fA-F]{3})'
+
 contexts:
   main:
+    # Blank lines and lone closing brackets fit PHP and CSS alike, so they're
+    # skipped; the first telling line decides.
+    - match: '^\s*\n'
+    - match: '^\s*[})\]]+[;,]?\s*\n'
+      scope: punctuation.section.block.end.php
     - match: '(?=^\s*<\?)'
       push: scope:embedding.php
+    # The hunk starts inside a Blade template's <style> block.
+    - match: '(?=^\s*(?:{{css_selector}}|@{{css_at_rule_name}}|{{css_declaration}}))'
+      push: [blade-template, blade-style]
     # A tag, Blade, a lone > or />, or an attribute line like class="card"
     - match: '(?=^\s*(?:<[a-zA-Z!/]|@[a-zA-Z]|\{\{|\{!!|/?>\s*$|[a-zA-Z][\w:.-]*="))'
       push: blade-template
     # The hunk starts partway through a /** ... */ comment.
     - match: '(?=^\s*\*)'
       push: [php-code, comment-tail]
-    - match: ''
+    # It waits for a real character: an empty match would fire at the end of a
+    # skipped line, before the next line is read.
+    - match: '(?=^\s*\S)'
       push: php-code
 
   # Stock PHP, plus colouring for promoted constructor properties, which it leaves plain:
@@ -43,11 +63,29 @@ contexts:
       pop: true
 
   # HTML with Blade's echoes, comments and directives layered on top.
+  # <style> is read as CSS Code, as in HTML Code.
   blade-template:
     - match: ''
       push: scope:text.html.basic
       with_prototype:
         - include: blade
+        - match: '(<)(style)\b'
+          captures:
+            1: punctuation.definition.tag.begin.html
+            2: entity.name.tag.style.html
+          push: [blade-style, scope:text.html.code#style-tag-rest]
+
+  # CSS up to </style>, which is left for HTML to read. Blade is listed again
+  # because a nested with_prototype doesn't keep the outer one.
+  blade-style:
+    - match: '(?=</style\s*>)'
+      pop: true
+    - match: ''
+      push: scope:source.css.code
+      with_prototype:
+        - include: blade
+        - match: '(?=</style\s*>)'
+          pop: true
 
   blade:
     - match: '\{\{--'
@@ -59,11 +97,12 @@ contexts:
     - match: '(?<![\w.@])@php\b'
       scope: keyword.control.blade
       push: blade-php-block
-    - match: '(?<![\w.@])(@[a-zA-Z]\w*)(?=\s*\()'
+    # CSS at-rules like @media and @font-face aren't Blade directives.
+    - match: '(?<![\w.@])(@(?!{{css_at_rule_name}})[a-zA-Z]\w*)(?=\s*\()'
       captures:
         1: keyword.control.blade
       push: blade-directive-args
-    - match: '(?<![\w.@])@[a-zA-Z]\w*'
+    - match: '(?<![\w.@])@(?!{{css_at_rule_name}})[a-zA-Z]\w*'
       scope: keyword.control.blade
 
   blade-comment:

@@ -92,7 +92,7 @@
             <key>settings</key>
             <dict>
                 <key>foreground</key>
-                <string>#AFC8C8</string>
+                <string>#909090</string>
             </dict>
         </dict>
 
@@ -183,7 +183,7 @@
             </dict>
         </dict>
 
-        <!-- CSS: property names white, class names and functions green, values cyan -->
+        <!-- CSS: property names white, class names green (#a9dc76), values cyan; functions use function green -->
         <dict>
             <key>name</key>
             <string>CSS property</string>
@@ -197,9 +197,9 @@
         </dict>
         <dict>
             <key>name</key>
-            <string>CSS class and function</string>
+            <string>CSS class name (functions like var() stay function green)</string>
             <key>scope</key>
-            <string>entity.other.attribute-name.class.css, support.function.css</string>
+            <string>entity.other.attribute-name.class.css</string>
             <key>settings</key>
             <dict>
                 <key>foreground</key>
@@ -232,7 +232,7 @@
             <key>name</key>
             <string>CSS value</string>
             <key>scope</key>
-            <string>support.constant.property-value.css, variable.other.custom-property.css</string>
+            <string>support.constant.property-value.css, variable.other.custom-property.css, keyword.other.unit.css</string>
             <key>settings</key>
             <dict>
                 <key>foreground</key>
@@ -243,7 +243,7 @@
             <key>name</key>
             <string>CSS operator</string>
             <key>scope</key>
-            <string>keyword.operator.css, keyword.operator.combinator.css, keyword.operator.nesting.css</string>
+            <string>keyword.operator.css, keyword.operator.combinator.css, keyword.operator.nesting.css, keyword.other.unit.percentage.css</string>
             <key>settings</key>
             <dict>
                 <key>foreground</key>
@@ -433,7 +433,7 @@
             <key>name</key>
             <string>Member access: white everywhere (struct fields, static access, enum members)</string>
             <key>scope</key>
-            <string>variable.other.member.c, variable.other.readwrite.member.c++, constant.other.class.php, constant.other.java, variable.other.enummember</string>
+            <string>variable.other.member, support.variable.property, variable.other.readwrite.member.c++, constant.other.class.php, constant.other.java, variable.other.enummember</string>
             <key>settings</key>
             <dict>
                 <key>foreground</key>

@@ -37,6 +37,9 @@ contexts:
     # ALL_CAPS(...) is a macro call by convention.
     - match: '(?<!define\s)\b[A-Z][A-Z0-9_]*(?=\s*\()'
       scope: variable.function.assumed-macro.c
+    # p->field is member access, white like p.field (the stock syntax only does the dot).
+    - match: '(?<=->)\s*[A-Za-z_]\w*\b(?!\s*\()'
+      scope: variable.other.member.c
 
   line-comment:
     - meta_include_prototype: false

@@ -10,6 +10,7 @@
 #   HashMap, Vec, T          support.class.rust (CamelCase and single capitals)
 #   ::new( (a path call)     variable.function.rust
 #   Shape::Circle            the type, then member access (white)
+#   p.x, pair.0              member access (white)
 name: Rust Code
 file_extensions:
   - rs
@@ -61,6 +62,12 @@ contexts:
       scope: support.class.rust
     - match: '(?<=::)[a-z_]\w*(?=\s*(?:::<[^>]*>)?\()'
       scope: variable.function.rust
+    # .collect::<Vec<_>>() is a method call with a turbofish: a function.
+    - match: '(?<=\.)[a-z_]\w*(?=::<)'
+      scope: variable.function.rust
+    # value.field and tuple.0 are member access: white. A method call stays a function.
+    - match: '(?<=[\w)\]]\.)(?:[a-z_][a-z0-9_]*|\d+)\b(?!\s*(?:\(|::|!))'
+      scope: variable.other.member.rust
     # self as a parameter, (&self) or (mut self), is a keyword (org.rust.SELF_PARAMETER).
     - match: '(?<=\(|\(&|\(&mut\s|\(mut\s)self\b(?=\s*[,)])'
       scope: keyword.other.self.rust

@@ -1,0 +1,194 @@
+%YAML 1.2
+---
+# CSS and PostCSS for diffs (delta, bat): nesting (&), Tailwind's @apply and
+# --spacing()-style functions, and PostCSS's // comments and $variables.
+#
+# Delta only sees the lines in each hunk, so the stock CSS syntax often can't tell
+# whether a hunk starts inside a rule, and it doesn't know @apply. This one reads
+# each line by its shape instead:
+#
+#   name: value;   a declaration (property white, values coloured)
+#   @rule ...      an at-rule (@apply's utilities read as class names)
+#   anything else  a selector (.class, #id, tag, :pseudo, &)
+#
+# A hunk that starts partway through a /* ... */ comment is caught too.
+name: CSS Code
+file_extensions:
+  - css
+  - pcss
+  - postcss
+scope: source.css.code
+
+contexts:
+  main:
+    # The hunk starts partway through a comment: a */ with no /* before it, or a * line.
+    - match: '(?=^(?:(?!/\*).)*\*/|^\s*\*)'
+      push: [body, comment-tail]
+    - match: ''
+      push: body
+
+  body:
+    - include: comments
+    # The @ stays part of the keyword so the whole @apply is one colour.
+    - match: '@apply\b'
+      scope: keyword.control.at-rule.apply.css
+      push: apply-args
+    - match: '@[\w-]+'
+      scope: keyword.control.at-rule.css
+      push: at-rule-prelude
+    # A declaration: the colon is followed by a space or the end of the line,
+    # which tells `color: red` apart from the selector `a:hover`.
+    - match: '^\s*(--[\w-]+|-?[a-zA-Z][\w-]*)\s*(:)(?=\s|$)'
+      captures:
+        1: support.type.property-name.css
+        2: punctuation.separator.key-value.css
+      push: value
+    # PostCSS variable: $gap: 1rem;
+    - match: '^\s*(\$[\w-]+)\s*(:)'
+      captures:
+        1: variable.other.css
+        2: punctuation.separator.key-value.css
+      push: value
+    - include: selector
+    - match: '[{}]'
+      scope: punctuation.section.block.css
+    - match: ';'
+      scope: punctuation.terminator.rule.css
+
+  comments:
+    - match: '/\*'
+      scope: punctuation.definition.comment.begin.css
+      push: comment
+    # PostCSS // comments, only after whitespace so url(//cdn...) isn't one
+    - match: '(?<!\S)//.*$'
+      scope: comment.line.double-slash.css
+
+  comment:
+    - meta_scope: comment.block.css
+    - match: '\*/'
+      scope: punctuation.definition.comment.end.css
+      pop: true
+
+  comment-tail:
+    - meta_scope: comment.block.css
+    - match: '\*/'
+      scope: punctuation.definition.comment.end.css
+      pop: true
+
+  selector:
+    - match: '\.-?[a-zA-Z_][\w-]*(?:\\.[\w-]*)*'
+      scope: entity.other.attribute-name.class.css
+    - match: '#[a-zA-Z_][\w-]*'
+      scope: entity.other.attribute-name.id.css
+    - match: '::?[a-zA-Z][\w-]*'
+      scope: entity.other.pseudo-class.css
+    - match: '&'
+      scope: keyword.operator.nesting.css
+    - match: '\*'
+      scope: entity.name.tag.wildcard.css
+    - match: '\['
+      scope: punctuation.definition.attribute-selector.begin.css
+      push: attribute-selector
+    - match: '\b[a-zA-Z][\w-]*'
+      scope: entity.name.tag.css
+    - match: '[>+~,]'
+      scope: keyword.operator.combinator.css
+    - match: '\('
+      scope: punctuation.section.group.begin.css
+    - match: '\)'
+      scope: punctuation.section.group.end.css
+
+  attribute-selector:
+    - match: '\]'
+      scope: punctuation.definition.attribute-selector.end.css
+      pop: true
+    - include: strings
+    - match: '[\w-]+'
+      scope: entity.other.attribute-name.css
+    - match: '[~|^$*]?='
+      scope: keyword.operator.css
+
+  # @apply flex items-center hover:bg-surface-2;
+  apply-args:
+    - match: '(?=[;}])|$'
+      pop: true
+    - match: '!important\b'
+      scope: keyword.other.important.css
+    - match: '[^\s;}]+'
+      scope: entity.other.attribute-name.class.css
+
+  # @media (width >= 40rem), @import 'x', @utility name, @keyframes name ...
+  at-rule-prelude:
+    - match: '(?=[;{}])|$'
+      pop: true
+    - include: value-tokens
+    - match: '[\w-]+'
+      scope: support.constant.property-value.css
+
+  value:
+    - match: '(?=[;}])'
+      pop: true
+    - include: value-tokens
+    - match: '[\w-]+'
+      scope: support.constant.property-value.css
+
+  value-tokens:
+    - include: comments
+    - include: strings
+    - match: '!important\b'
+      scope: keyword.other.important.css
+    - match: '#[0-9a-fA-F]{3,8}\b'
+      scope: constant.other.color.rgb-value.css
+    - match: '(?<![\w-])[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?(?:%|[a-zA-Z]+)?'
+      scope: constant.numeric.css
+    - match: '(url)(\()'
+      captures:
+        1: support.function.url.css
+        2: punctuation.section.function.begin.css
+      push: url
+    - match: '([\w-]+)(\()'
+      captures:
+        1: support.function.css
+        2: punctuation.section.function.begin.css
+    - match: '--[\w-]+'
+      scope: variable.other.custom-property.css
+    - match: '\$[\w-]+'
+      scope: variable.other.css
+    - match: '\)'
+      scope: punctuation.section.function.end.css
+    - match: '\('
+      scope: punctuation.section.group.begin.css
+    - match: ','
+      scope: punctuation.separator.css
+    - match: '[*/+]|(?<=\s)-(?=\s)|[<>]=?|='
+      scope: keyword.operator.css
+
+  url:
+    - meta_scope: string.other.url.css
+    - match: '\)'
+      scope: punctuation.section.function.end.css
+      pop: true
+
+  strings:
+    - match: "'"
+      scope: punctuation.definition.string.begin.css
+      push: single-string
+    - match: '"'
+      scope: punctuation.definition.string.begin.css
+      push: double-string
+
+  single-string:
+    - meta_scope: string.quoted.single.css
+    - match: '\\.'
+      scope: constant.character.escape.css
+    - match: "'|$"
+      scope: punctuation.definition.string.end.css
+      pop: true
+
+  double-string:
+    - meta_scope: string.quoted.double.css
+    - match: '\\.'
+      scope: constant.character.escape.css
+    - match: '"|$'
+      scope: punctuation.definition.string.end.css
+      pop: true

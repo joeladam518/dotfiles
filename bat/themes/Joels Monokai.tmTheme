@@ -183,6 +183,85 @@
             </dict>
         </dict>
 
+        <!-- CSS: property names white, class names and functions green, values cyan -->
+        <dict>
+            <key>name</key>
+            <string>CSS property</string>
+            <key>scope</key>
+            <string>support.type.property-name.css</string>
+            <key>settings</key>
+            <dict>
+                <key>foreground</key>
+                <string>#EEEEEE</string>
+            </dict>
+        </dict>
+        <dict>
+            <key>name</key>
+            <string>CSS class and function</string>
+            <key>scope</key>
+            <string>entity.other.attribute-name.class.css, support.function.css</string>
+            <key>settings</key>
+            <dict>
+                <key>foreground</key>
+                <string>#A9DC76</string>
+            </dict>
+        </dict>
+        <dict>
+            <key>name</key>
+            <string>CSS id</string>
+            <key>scope</key>
+            <string>entity.other.attribute-name.id.css</string>
+            <key>settings</key>
+            <dict>
+                <key>foreground</key>
+                <string>#DC9867</string>
+            </dict>
+        </dict>
+        <dict>
+            <key>name</key>
+            <string>CSS pseudo-class</string>
+            <key>scope</key>
+            <string>entity.other.pseudo-class.css, entity.other.pseudo-element.css</string>
+            <key>settings</key>
+            <dict>
+                <key>foreground</key>
+                <string>#5FAF00</string>
+            </dict>
+        </dict>
+        <dict>
+            <key>name</key>
+            <string>CSS value</string>
+            <key>scope</key>
+            <string>support.constant.property-value.css, variable.other.custom-property.css</string>
+            <key>settings</key>
+            <dict>
+                <key>foreground</key>
+                <string>#78DCE8</string>
+            </dict>
+        </dict>
+        <dict>
+            <key>name</key>
+            <string>CSS operator</string>
+            <key>scope</key>
+            <string>keyword.operator.css, keyword.operator.combinator.css, keyword.operator.nesting.css</string>
+            <key>settings</key>
+            <dict>
+                <key>foreground</key>
+                <string>#AAAAAA</string>
+            </dict>
+        </dict>
+        <dict>
+            <key>name</key>
+            <string>CSS url</string>
+            <key>scope</key>
+            <string>string.other.url.css</string>
+            <key>settings</key>
+            <dict>
+                <key>foreground</key>
+                <string>#287BDE</string>
+            </dict>
+        </dict>
+
         <!-- Markdown -->
         <dict>
             <key>name</key>

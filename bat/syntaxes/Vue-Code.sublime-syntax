@@ -6,9 +6,12 @@
 # include the <script> tag gets read as HTML. This one guesses from the first
 # line instead: a <script>, <template> or <style> tag hands the hunk to the
 # stock Vue syntax, other markup or {{ }} starts a template, and anything else
-# is read as TypeScript.
+# is read as TypeScript (TypeScript Code, so interface and docblock hunks work).
 #
-# A hunk inside <style> without its tag is still read as TypeScript.
+# A <style> hunk without its tag is read as CSS when its first line is a
+# selector, @apply, or a declaration that looks like CSS (a hyphenated property,
+# or a value with a unit, var() or #hex). A bare `color: red;` is read as
+# TypeScript.
 name: Vue Code
 file_extensions:
   - vue
@@ -21,17 +24,15 @@ contexts:
     # A tag, {{ }}, a lone > or />, or an attribute line like :delay-ms="600"
     - match: '(?=^\s*(?:<[a-zA-Z!/]|\{\{|/?>\s*$|[:@#]?[a-zA-Z][\w:.-]*="))'
       push: vue-template
-    # The hunk starts partway through a /** ... */ comment.
-    - match: '(?=^\s*\*)'
-      push: [scope:source.ts, comment-tail]
+    # A <style> hunk: a selector line like `.card {` or `&:hover,`, or @apply
+    - match: '(?=^\s*(?:(?!\.\.\.)[.#&:][\w&:.#-][^(=;]*[{,]\s*$|@apply\b))'
+      push: scope:source.css.code
+    # A <style> hunk starting on a declaration. TypeScript names can't have a
+    # hyphen, and its values don't have CSS units, var() or #hex colours.
+    - match: '(?=^\s*(?:-?[a-z]+(?:-[a-z]+)+:\s|[a-z]+:\s[^''"]*(?:\d(?:px|r?em|%|v[hw]|s|ms|deg|fr)\b|var\(|#[0-9a-fA-F]{3}|!important)))'
+      push: scope:source.css.code
     - match: ''
-      push: scope:source.ts
-
-  comment-tail:
-    - meta_scope: comment.block.documentation.ts
-    - match: '\*/'
-      scope: punctuation.definition.comment.end.ts
-      pop: true
+      push: scope:source.ts.code
 
   # HTML with {{ }} interpolations read as TypeScript.
   vue-template:

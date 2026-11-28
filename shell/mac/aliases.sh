@@ -28,3 +28,5 @@ fi
 if command -v open > /dev/null; then
     alias openit='open "$(fzf -m)";'
 fi
+
+alias skeeter-dev='docker run --rm -it --name skeeter -v "$PWD":/work -v skeeter-cargo:/root/.cargo/registry skeeter-dev bash'

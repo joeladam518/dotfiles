@@ -13,7 +13,7 @@ The configs live in this repo and get symlinked into place:
 | `lazygit/config.yml` | Lazygit config: the delta renderers and a narrower side panel |
 | `git/themes.gitconfig` | The `joel` delta theme: diff colours and layout |
 | `bat/themes/Joels Monokai.tmTheme` | Code colours, from `colorschemes/jetbrains/joels-monokai.icls` |
-| `bat/syntaxes/` | Custom PHP/Blade and Vue syntaxes |
+| `bat/syntaxes/` | Custom PHP/Blade, Vue, TypeScript and CSS/PostCSS syntaxes |
 
 Delta loads the bat theme and syntaxes from bat's cache.
 
@@ -86,10 +86,10 @@ Check that both are loaded:
 
 ```bash
 bat --list-themes | grep 'Joels Monokai'
-delta --list-languages | grep -E 'PHP Code|Vue Code'
+delta --list-languages | grep -E 'PHP Code|Vue Code|TypeScript Code|CSS Code'
 ```
 
-All three names should print.
+All five names should print.
 
 **Rebuild the cache** with `bat cache --build` after you edit the theme or a syntax, or upgrade bat. Otherwise the
 change won't show up.
@@ -127,7 +127,8 @@ Open lazygit in any repo and select a file or commit to see its diff.
 ## How the custom syntaxes work
 
 Delta only sees the lines in each hunk, not the whole file. The stock PHP syntax waits for `<?php` and Vue's waits
-for `<script>`, so a hunk from the middle of a file used to come out as plain HTML.
+for `<script>`, so a hunk from the middle of a file used to come out as plain HTML. TypeScript had a smaller version
+of the same problem: a hunk starting inside an `interface` lost its type colours.
 
 The custom syntaxes guess from the hunk's first line instead:
 
@@ -139,12 +140,37 @@ The custom syntaxes guess from the hunk's first line instead:
 | `.php` | anything else | PHP code |
 | `.vue` | `<script>`, `<template>` or `<style>` | The stock Vue syntax |
 | `.vue` | a tag, `{{`, or `:attr="…"` | Template (HTML plus `{{ }}`) |
-| `.vue` | anything else | TypeScript |
+| `.vue` | a selector, `@apply`, or a CSS-looking declaration | CSS, as below |
+| `.vue` | anything else | TypeScript, as below |
+| `.ts` | `*` (inside a docblock) | A comment, then TypeScript |
+| `.ts` | `name?: Type` (inside an interface) | Interface members, then TypeScript after the closing `}` |
+| `.ts` | anything else | The stock TypeScript syntax |
+| `.css`, `.pcss` | a `*/` with no `/*` before it, or a `*` line | A comment, then CSS |
+| `.css`, `.pcss` | anything else | CSS, read line by line (below) |
+
+The PHP syntax also colours `public`, `private`, `protected` and `readonly` on promoted constructor properties,
+which the stock syntax leaves plain.
+
+The CSS syntax doesn't track whether it's inside a rule, so nesting and mid-rule hunks just work. It reads each line
+by its shape:
+
+- **`name: value;`** is a declaration. The colon needs a space after it, which tells `color: red` from `a:hover`.
+- **`@rule`** is an at-rule. `@apply`'s utilities are coloured as class names.
+- **Anything else** is a selector: `.class`, `#id`, tags, `:pseudo` and `&`.
+
+It also covers PostCSS's `//` comments and `$variables`, and Tailwind's `--spacing()`-style functions.
+
+In Vue, a declaration counts as CSS if the property has a hyphen (`min-width`), or the value has a unit, `var()`,
+a `#hex` colour or `!important`. TypeScript names can't contain hyphens and its values don't look like that.
 
 Blade is handled by the PHP syntax because delta picks a syntax by the last extension only, so `.blade.php` counts
 as `.php`.
 
-**Known gap:** a hunk inside a Vue `<style>` block that doesn't include the `<style>` tag is read as TypeScript.
+**Known gaps:**
+
+- **A Vue `<style>` hunk** that starts on a plain declaration like `color: red;` is read as TypeScript.
+- **Imported type names** like `import type {ResourceId}` stay white. Telling types from values there needs the
+  whole program, which delta doesn't have.
 
 ---
 
@@ -152,7 +178,7 @@ as `.php`.
 
 - **Code colours look like stock Monokai, or delta warns about `Joels Monokai`:** bat's cache is missing the
   theme. Run `bat cache --build`, then check step 3.
-- **No highlighting in PHP or Vue diffs:** run `bat cache --build`, then check step 3's `delta --list-languages`.
+- **No highlighting in PHP, Vue, TypeScript or CSS diffs:** run `bat cache --build`, then check step 3's `delta --list-languages`.
 - **Changing a colour:** edit `bat/themes/Joels Monokai.tmTheme` for code, or `git/themes.gitconfig` for diff
   backgrounds and line numbers. Rebuild the cache after a theme edit.
 - **The wrong language on one hunk:** that hunk's first line fooled the guess. Show more context lines with `}`

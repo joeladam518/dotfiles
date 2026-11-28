@@ -23,9 +23,18 @@ contexts:
       push: blade-template
     # The hunk starts partway through a /** ... */ comment.
     - match: '(?=^\s*\*)'
-      push: [scope:source.php, comment-tail]
+      push: [php-code, comment-tail]
+    - match: ''
+      push: php-code
+
+  # Stock PHP, plus colouring for promoted constructor properties, which it leaves plain:
+  # __construct(public readonly string $name)
+  php-code:
     - match: ''
       push: scope:source.php
+      with_prototype:
+        - match: '\b(?:public|protected|private|readonly)\b(?=(?:\s+(?:public|protected|private|readonly))*\s+[\w\\?|]+\s+&?(?:\.\.\.)?\$)'
+          scope: storage.modifier.php
 
   comment-tail:
     - meta_scope: comment.block.documentation.php

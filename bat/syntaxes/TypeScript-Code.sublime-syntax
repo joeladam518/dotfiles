@@ -1,0 +1,113 @@
+%YAML 1.2
+---
+# TypeScript for diffs (delta, bat).
+#
+# Delta only sees the lines in each hunk. A hunk that starts inside an interface
+# or type literal (`name?: string;`) reads as plain code to the stock syntax, so
+# the types come out uncoloured. This one guesses from the first line instead:
+# member lines get their types coloured until the first line that isn't one,
+# then the stock TypeScript syntax takes over.
+#
+# Vue Code uses this for <script> hunks too.
+name: TypeScript Code
+file_extensions:
+  - ts
+  - mts
+  - cts
+scope: source.ts.code
+
+contexts:
+  main:
+    # The hunk starts partway through a /** ... */ comment.
+    - match: '(?=^\s*\*)'
+      push: [scope:source.ts, comment-tail]
+    # The hunk starts inside an interface or type literal.
+    - match: '(?=^\s*(?:readonly\s+)?[\w$]+\??\s*:(?!:))'
+      push: type-members
+    - match: ''
+      push: scope:source.ts
+
+  comment-tail:
+    - meta_scope: comment.block.documentation.ts
+    - match: '\*/'
+      scope: punctuation.definition.comment.end.ts
+      pop: true
+
+  # `name?: Type;` lines, and the comments between them.
+  type-members:
+    - match: '//.*$'
+      scope: comment.line.double-slash.ts
+    - match: '/\*'
+      scope: punctuation.definition.comment.begin.ts
+      push: block-comment
+    - match: '\breadonly\b'
+      scope: storage.modifier.ts
+    - match: '([\w$]+)(\?)?\s*(:)'
+      captures:
+        1: variable.other.property.ts
+        2: keyword.operator.optional.ts
+        3: punctuation.separator.type.ts
+      push: type-expression
+    - match: '[;,]'
+      scope: punctuation.separator.ts
+    # The end of the interface: hand the rest of the hunk to the stock syntax.
+    - match: '\}'
+      scope: punctuation.definition.block.ts
+      set: scope:source.ts
+    - match: '(?=\S)'
+      set: scope:source.ts
+
+  # The type after the colon, up to ; or , or the end of the line.
+  type-expression:
+    - match: '(?=[;,]|$|//)'
+      pop: true
+    - match: '\b(?:string|number|boolean|void|null|undefined|any|unknown|never|object|bigint|symbol)\b'
+      scope: support.type.primitive.ts
+    - match: '\b(?:true|false)\b'
+      scope: constant.language.boolean.ts
+    - match: '\b\d[\d_]*(?:\.\d+)?\b'
+      scope: constant.numeric.ts
+    - match: '\b(?:keyof|typeof|readonly|infer|extends|is|in)\b'
+      scope: keyword.operator.expression.ts
+    - match: '\b[A-Z][\w$]*'
+      scope: entity.name.type.ts
+    - match: "'"
+      scope: punctuation.definition.string.begin.ts
+      push: single-string
+    - match: '"'
+      scope: punctuation.definition.string.begin.ts
+      push: double-string
+    - match: '`[^`]*`'
+      scope: string.template.ts
+    - match: '=>'
+      scope: storage.type.function.arrow.ts
+    - match: '[|&]'
+      scope: keyword.operator.type.ts
+    - match: '[<>\[\](){}.?]'
+      scope: punctuation.ts
+
+  single-string:
+    - meta_scope: string.quoted.single.ts
+    - match: '\\.'
+      scope: constant.character.escape.ts
+    - match: "'"
+      scope: punctuation.definition.string.end.ts
+      pop: true
+    - match: '$'
+      pop: true
+
+  double-string:
+    - meta_scope: string.quoted.double.ts
+    - match: '\\.'
+      scope: constant.character.escape.ts
+    - match: '"'
+      scope: punctuation.definition.string.end.ts
+      pop: true
+    - match: '$'
+      pop: true
+
+  block-comment:
+    - meta_scope: comment.block.ts
+    - match: '\*/'
+      scope: punctuation.definition.comment.end.ts
+      pop: true

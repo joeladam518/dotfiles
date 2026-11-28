@@ -14,7 +14,7 @@ The configs live in this repo and get symlinked into place:
 | `lazygit/config.yml` | Lazygit config: the delta renderers and a narrower side panel |
 | `git/themes.gitconfig` | The `joel` delta theme: diff colours and layout |
 | `bat/themes/Joels Monokai.tmTheme` | Code colours, from `colorschemes/jetbrains/joels-monokai.icls` |
-| `bat/syntaxes/` | Custom syntaxes: PHP/Blade, Vue, TypeScript/JS, CSS/PostCSS, C, C++, Rust, Python, Swift |
+| `bat/syntaxes/` | Custom syntaxes: PHP/Blade, Vue, HTML, TypeScript/JS, CSS/PostCSS, C, C++, Rust, Python, Swift |
 
 Delta loads the bat theme and syntaxes from bat's cache.
 
@@ -131,21 +131,26 @@ Delta only sees the lines in each hunk, not the whole file. The stock PHP syntax
 for `<script>`, so a hunk from the middle of a file used to come out as plain HTML. TypeScript had a smaller version
 of the same problem: a hunk starting inside an `interface` lost its type colours.
 
-The custom syntaxes guess from the hunk's first line instead:
+The custom syntaxes guess from the hunk's first line instead. In `.vue`, `.php` and `.html` files, blank lines and
+lone closing brackets (`}`, `);`) fit any block, so they're skipped and the next line decides.
 
 | File | First line looks like | Read as |
 |---|---|---|
+| `.php` | a selector, a CSS at-rule like `@media`, or a CSS-looking declaration | A Blade `<style>` block, then Blade |
 | `.php` | a tag, `@directive`, `{{`, `{!!`, or `attr="…"` | Blade (HTML plus echoes, directives and comments) |
 | `.php` | `<?php` | A normal PHP template |
 | `.php` | `*` (inside a docblock) | A comment, then PHP |
 | `.php` | anything else | PHP code |
 | `.vue` | `<script>`, `<template>` or `<style>` | The whole component, block by block (below) |
-| `.vue` | a tag, `{{`, or `:attr="…"` | Template |
+| `.vue` | a tag or `{{` | Template |
+| `.vue` | `attr="…"`, `:attr="…"` or a lone `/>` | Template, starting inside a tag |
 | `.vue` | a selector, `@apply`, or a CSS-looking declaration | Style (CSS, as below) |
 | `.vue` | anything else | Script (TypeScript, as below) |
 | `.ts`, `.js` | `*` (inside a docblock) | A comment, then TypeScript |
 | `.ts`, `.js` | `name?: Type` (inside an interface) | Interface members, then TypeScript after the closing `}` |
 | `.ts`, `.js` | anything else | The stock TypeScript syntax |
+| `.html` | a selector, a CSS at-rule or a CSS-looking declaration | A `<style>` block, then HTML |
+| `.html` | anything else | HTML |
 | `.css`, `.pcss` | a `*/` with no `/*` before it, or a `*` line | A comment, then CSS |
 | `.css`, `.pcss` | anything else | CSS, read line by line (below) |
 
@@ -155,7 +160,8 @@ which the stock syntax leaves plain.
 The CSS syntax doesn't track whether it's inside a rule, so nesting and mid-rule hunks just work. It reads each line
 by its shape:
 
-- **`name: value;`** is a declaration. The colon needs a space after it, which tells `color: red` from `a:hover`.
+- **`name: value;`** is a declaration, at the start of a line or after `{` or `;` in a one-line rule. The colon
+  needs a space after it, which tells `color: red` from `a:hover`.
 - **`@rule`** is an at-rule. `@apply`'s utilities are coloured as class names.
 - **Anything else** is a selector: `.class`, `#id`, tags, `:pseudo` and `&`.
 
@@ -167,8 +173,16 @@ The Vue syntax reads the whole component itself, so every block is coloured, not
 - **`<template>`** is HTML. `{{ }}` and bindings like `:prop="…"`, `@click="…"` and `v-if="…"` are TypeScript.
 - **`<style>`** uses the CSS syntax.
 
-A declaration counts as CSS if the property has a hyphen (`min-width`), or the value has a unit, `var()`, a `#hex`
-colour or `!important`. TypeScript names can't contain hyphens and its values don't look like that.
+A block tag at the start of a line (`<style>`, `</script>` and so on) always ends the block before it, so a wrong
+guess is corrected at the next one.
+
+In Vue, a declaration counts as CSS if the property has a hyphen (`min-width`), or the value has a unit, `%`,
+`var()`, a `#hex` colour or `!important`, starts with an unquoted keyword like `center` or `none`, or is a bare
+number (`opacity: 0.35;`). TypeScript names can't contain hyphens and its values don't look like that.
+
+In PHP and HTML, any `name: value;` line counts, since PHP never writes one. A selector counts if it starts with
+`.class`, `#id` or `:pseudo`, or with a tag that has a selector after it (`body {`, `ul li`, `a:hover`), so a line of
+text starting with "a" doesn't.
 
 ### Other languages
 
@@ -178,21 +192,25 @@ These wrap or replace a stock syntax so the theme can tell things apart:
 |---|---|---|
 | C Code, C++ Code | `.c`, `.h`, `.cpp`, `.hpp` … | Built-in types (`int`, `char`, `void`) get their own scope, so they're italic cyan while `struct` and `typedef` stay pink. `ALL_CAPS(…)` calls are macros |
 | Rust Code | `.rs` | Primitives (`i32`, `str`) apart from `let`/`const`; CamelCase names and `T` are types; `Type::call()` is a call; `&self` is a keyword |
+| HTML Code | `.html`, `.htm` | `<style>` blocks use the CSS syntax instead of stock CSS |
 | Python Code | `.py`, `.pyi` | `self` and `cls` in a parameter list are grey |
 | Swift Code | `.swift` | Replaces bat's thin Swift syntax: declarations, types, calls, `from url:` labels, attributes, `#if`, `\(…)` interpolation |
 | TypeScript Code | `.js`, `.mjs`, `.cjs` | Plain JavaScript uses the TypeScript syntax. Bat's Babel syntax scopes `import` and `export` as operators. `.jsx` stays on Babel |
 
-Java, Kotlin and HTML use the stock syntaxes. The theme colours them from the scheme's `JAVA.*`, `KOTLIN_*` and
-`HTML_*` settings.
+Java and Kotlin use the stock syntaxes, and HTML is the stock syntax apart from `<style>`. The theme colours them
+from the scheme's `JAVA.*`, `KOTLIN_*` and `HTML_*` settings.
 
 The C, C++ and Rust wrappers skip comments and strings, so `int` in `// returns an int` stays a comment.
 
 Blade is handled by the PHP syntax because delta picks a syntax by the last extension only, so `.blade.php` counts
-as `.php`.
+as `.php`. A Blade `<style>` block uses the CSS syntax, with `{{ }}` and `@foreach` still read as Blade inside it.
+CSS at-rules like `@media` and `@font-face` aren't mistaken for Blade directives.
 
 **Known gaps:**
 
 - **A Vue `<style>` hunk** that starts on a plain declaration like `color: red;` is read as TypeScript.
+- **A `<style>` hunk that starts on a Blade line** like `@foreach (…)` is read as Blade template text, so its CSS
+  stays plain until the next `<style>`.
 - **Imported type names** like `import type {ResourceId}` stay white. Telling types from values there needs the
   whole program, which delta doesn't have.
 

@@ -8,6 +8,11 @@
 # member lines get their types coloured until the first line that isn't one,
 # then the stock TypeScript syntax takes over.
 #
+# On top of the stock syntax it also marks:
+#
+#   : void, => void      a keyword (the stock syntax colours it like string)
+#   Direction.Asc        a type, then member access (white, like any property)
+#
 # Vue Code uses this for <script> hunks too. It also takes plain JavaScript
 # (.js, .mjs, .cjs): the stock TypeScript syntax reads JS better than bat's Babel
 # syntax, which scopes import and export as operators. .jsx stays on Babel.
@@ -25,12 +30,31 @@ contexts:
   main:
     # The hunk starts partway through a /** ... */ comment.
     - match: '(?=^\s*\*)'
-      push: [scope:source.ts, comment-tail]
+      push: [code, comment-tail]
     # The hunk starts inside an interface or type literal.
     - match: '(?=^\s*(?:readonly\s+)?[\w$]+\??\s*:(?!:))'
       push: type-members
     - match: ''
+      push: code
+
+  # The stock TypeScript syntax, plus void and enum access.
+  code:
+    - match: ''
       push: scope:source.ts
+      with_prototype:
+        - include: extras
+
+  extras:
+    # void as a type: after :, =>, <, |, & or a comma.
+    - match: '(?<=[:<|&,(]\s|[:<|&,(]|=>\s)void\b'
+      scope: keyword.other.void.ts
+    # PascalCase.PascalCase is enum or static access (Direction.Asc, Math.PI): the
+    # type is coloured as a class, the member stays white like any property.
+    - match: '\b([A-Z][A-Za-z0-9_]*)(\.)([A-Z][A-Za-z0-9_]*)\b(?!\s*\()'
+      captures:
+        1: support.class.ts
+        2: punctuation.accessor.ts
+        3: variable.other.property.ts
 
   comment-tail:
     - meta_scope: comment.block.documentation.ts
@@ -58,15 +82,17 @@ contexts:
     # The end of the interface: hand the rest of the hunk to the stock syntax.
     - match: '\}'
       scope: punctuation.definition.block.ts
-      set: scope:source.ts
+      set: code
     - match: '(?=\S)'
-      set: scope:source.ts
+      set: code
 
   # The type after the colon, up to ; or , or the end of the line.
   type-expression:
     - match: '(?=[;,]|$|//)'
       pop: true
-    - match: '\b(?:string|number|boolean|void|null|undefined|any|unknown|never|object|bigint|symbol)\b'
+    - match: '\bvoid\b'
+      scope: keyword.other.void.ts
+    - match: '\b(?:string|number|boolean|null|undefined|any|unknown|never|object|bigint|symbol)\b'
       scope: support.type.primitive.ts
     - match: '\b(?:true|false)\b'
       scope: constant.language.boolean.ts

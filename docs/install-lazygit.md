@@ -49,7 +49,6 @@ On Debian and Ubuntu, `bat` installs as `batcat`. Use `batcat` wherever this doc
 ```ini
 [delta]
     features = joel
-    side-by-side = false
     navigate = true
     dark = true
     true-color = always
@@ -61,7 +60,7 @@ On Debian and Ubuntu, `bat` installs as `batcat`. Use `batcat` wherever this doc
     conflictstyle = zdiff3
 ```
 
-- **Keep `side-by-side = false`:** lazygit's toggle switches it on, so the default has to be off.
+- **Leave `side-by-side` out:** lazygit's toggle switches it on, so the default has to be off.
 - **The `include` path** is relative to `~/.gitconfig`, so it points at this repo's theme file.
 
 Check that delta picks up the theme:
@@ -123,6 +122,15 @@ Open lazygit in any repo and select a file or commit to see its diff.
 
 **Change the toggle key:** set `keybinding.universal.cycleDiffRenderers` in `lazygit/config.yml`.
 
+**Diff colours match JetBrains:**
+
+- **Removed lines** are grey and **added lines** green, with the changed words brighter.
+- **Side-by-side** also shows a changed line in blue on both sides. This comes from the `joel-side-by-side` feature,
+  which lazygit's second renderer turns on.
+- **A line rewritten from scratch** shows as removed and added, not changed: delta only pairs lines that are
+  similar enough.
+- **Conflicts** aren't coloured by delta. Lazygit shows them in its own merge view.
+
 ---
 
 ## How the custom syntaxes work
@@ -147,15 +155,21 @@ lone closing brackets (`}`, `);`) fit any block, so they're skipped and the next
 | `.vue` | a selector, `@apply`, or a CSS-looking declaration | Style (CSS, as below) |
 | `.vue` | anything else | Script (TypeScript, as below) |
 | `.ts`, `.js` | `*` (inside a docblock) | A comment, then TypeScript |
-| `.ts`, `.js` | `name?: Type` (inside an interface) | Interface members, then TypeScript after the closing `}` |
+| `.ts`, `.js` | `name?: Type`, `name: Type;`, or a parameter like `id: ResourceId,` | Types, then TypeScript after the closing `}` or `)` |
 | `.ts`, `.js` | anything else | The stock TypeScript syntax |
 | `.html` | a selector, a CSS at-rule or a CSS-looking declaration | A `<style>` block, then HTML |
 | `.html` | anything else | HTML |
 | `.css`, `.pcss` | a `*/` with no `/*` before it, or a `*` line | A comment, then CSS |
 | `.css`, `.pcss` | anything else | CSS, read line by line (below) |
 
-The PHP syntax also colours `public`, `private`, `protected` and `readonly` on promoted constructor properties,
-which the stock syntax leaves plain.
+The PHP syntax also fixes a few things the stock syntax gets wrong:
+
+- **Built-in types** like `void`, `string`, `mixed` and `static` are keywords, as in JetBrains, in return types,
+  parameters, properties and casts. Class names in a union (`static|User|null`) stay types.
+- **`public`, `private`, `protected` and `readonly`** on promoted constructor properties, and `readonly` on any
+  property, are keywords instead of plain text.
+
+TypeScript's built-in types (`string`, `boolean`, `number`) are keywords too, and `=>` is an operator.
 
 The CSS syntax doesn't track whether it's inside a rule, so nesting and mid-rule hunks just work. It reads each line
 by its shape:
@@ -174,9 +188,15 @@ The Vue syntax reads the whole component itself, so every block is coloured, not
 - **`<style>`** uses the CSS syntax.
 
 A block tag at the start of a line (`<style>`, `</script>` and so on) always ends the block before it, so a wrong
-guess is corrected at the next one.
+guess is corrected at the next one. So does an attribute line like `:class="…"` in a hunk guessed as script: the
+hunk started inside a template binding.
 
-In Vue, a declaration counts as CSS if the property has a hyphen (`min-width`), or the value has a unit, `%`,
+The Vue syntax reads template tags itself, and a new `<tag` ends one left open. This matters because delta runs a
+hunk's removed and added lines through one highlighter: a removed `<a` with its attributes on the next lines would
+otherwise turn an added `<button` into an attribute.
+
+In Vue, a selector needs a name after `:` or `&` (`:hover`, `&.active`), so TypeScript lines like
+`: SortDirection.None,` and `&& ready,` don't count. A declaration counts as CSS if the property has a hyphen (`min-width`), or the value has a unit, `%`,
 `var()`, a `#hex` colour or `!important`, starts with an unquoted keyword like `center` or `none`, or is a bare
 number (`opacity: 0.35;`). TypeScript names can't contain hyphens and its values don't look like that.
 
@@ -225,5 +245,5 @@ CSS at-rules like `@media` and `@font-face` aren't mistaken for Blade directives
   backgrounds and line numbers. Rebuild the cache after a theme edit.
 - **The wrong language on one hunk:** that hunk's first line fooled the guess. Show more context lines with `}`
   so the hunk starts somewhere clearer.
-- **The toggle does nothing:** check `side-by-side` is `false` in `~/.gitconfig`. If it's `true`, both
+- **The toggle does nothing:** make sure `~/.gitconfig` doesn't set `side-by-side = true`. If it does, both
   renderers come out side-by-side.

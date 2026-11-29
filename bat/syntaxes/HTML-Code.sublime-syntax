@@ -8,7 +8,11 @@
 # or a declaration means the hunk starts in the style block; anything else is HTML.
 # When </style> shows up, the rest of the hunk is read as HTML.
 #
-# PHP Code reuses the html and style-body contexts for Blade templates.
+# Opening tags are read here, not by the stock syntax. Delta runs a hunk's removed
+# and added lines through one highlighter, so a removed `<a` left open would turn
+# an added `<button` into an attribute; tag-attributes ends the tag at the next <.
+#
+# PHP Code reuses the style-body, style-tag-rest and tag contexts for Blade.
 name: HTML Code
 file_extensions:
   - html
@@ -51,6 +55,65 @@ contexts:
             1: punctuation.definition.tag.begin.html
             2: entity.name.tag.style.html
           push: [style-body, style-tag-rest]
+        - include: tag-open
+
+  # <!-- … --> and an opening tag. <script> stays with the stock syntax, which
+  # reads its JavaScript. The comment is read here so a tag inside it stays a
+  # comment.
+  tag-open:
+    - match: '<!--'
+      scope: punctuation.definition.comment.begin.html
+      push: html-comment
+    - match: '(<)(?!script\b)([A-Za-z][\w.:-]*)'
+      captures:
+        1: punctuation.definition.tag.begin.html
+        2: entity.name.tag.html
+      push: tag-attributes
+
+  html-comment:
+    - meta_include_prototype: false
+    - meta_scope: comment.block.html
+    - match: '-->'
+      scope: punctuation.definition.comment.end.html
+      pop: true
+
+  # A tag's attributes, up to > or />. A < means the tag was never closed.
+  tag-attributes:
+    - meta_include_prototype: false
+    - include: tag-attribute-rules
+
+  tag-attribute-rules:
+    - match: '/?>'
+      scope: punctuation.definition.tag.end.html
+      pop: true
+    - match: '(?=<[A-Za-z/!])'
+      pop: true
+    - match: '([^\s"''<>/=]+)(=)'
+      captures:
+        1: entity.other.attribute-name.html
+        2: punctuation.separator.key-value.html
+    - match: '[^\s"''<>/=]+'
+      scope: entity.other.attribute-name.html
+    - match: '"'
+      scope: punctuation.definition.string.begin.html
+      push: attribute-double
+    - match: "'"
+      scope: punctuation.definition.string.begin.html
+      push: attribute-single
+
+  attribute-double:
+    - meta_include_prototype: false
+    - meta_scope: string.quoted.double.html
+    - match: '"'
+      scope: punctuation.definition.string.end.html
+      pop: true
+
+  attribute-single:
+    - meta_include_prototype: false
+    - meta_scope: string.quoted.single.html
+    - match: "'"
+      scope: punctuation.definition.string.end.html
+      pop: true
 
   # The attributes and > of the opening <style> tag.
   style-tag-rest:

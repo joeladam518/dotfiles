@@ -11,6 +11,7 @@
 # On top of the stock syntax it also marks:
 #
 #   : void, => void      a keyword (the stock syntax colours it like string)
+#   ): boolean           a built-in return type, even mid-object
 #   Direction.Asc        a type, then member access (white, like any property)
 #
 # Vue Code uses this for <script> hunks too. It also takes plain JavaScript
@@ -26,13 +27,20 @@ file_extensions:
   - cjs
 scope: source.ts.code
 
+variables:
+  # A type a parameter line can have: User, Ref<string>, string[], number
+  type_atom: '(?:[A-Z][\w$]*(?:<[^;]*>)?|string|number|boolean|unknown|any|never|void|bigint|symbol|object)(?:\[\])*'
+
 contexts:
   main:
     # The hunk starts partway through a /** ... */ comment.
     - match: '(?=^\s*\*)'
       push: [code, comment-tail]
-    # The hunk starts inside an interface or type literal.
-    - match: '(?=^\s*(?:readonly\s+)?[\w$]+\??\s*:(?!:))'
+    # The hunk starts inside an interface, a type literal or a parameter list:
+    # `name?: Type`, `name: Type;`, `name: Type = default,` or `name: Type,` where
+    # Type looks like one. An object literal's `key: value,` has no ? ; or =, and
+    # its value is usually lowercase (item.field, false, run()).
+    - match: '(?=^\s*(?:readonly\s+)?(?!default\b)[\w$]+(?:\?\s*:|\s*:(?!:).*;\s*(?://.*)?$|\s*:(?!:)[^=]*\s=\s(?![=>])|\s*:\s*{{type_atom}}(?:\s*[|&]\s*(?:{{type_atom}}|null|undefined|''[^'']*''))*,\s*(?://.*)?$))'
       push: type-members
     - match: ''
       push: code
@@ -48,6 +56,11 @@ contexts:
     # void as a type: after :, =>, <, |, & or a comma.
     - match: '(?<=[:<|&,(]\s|[:<|&,(]|=>\s)void\b'
       scope: keyword.other.void.ts
+    # A built-in return type: isMobile(): boolean { in a hunk that starts inside an
+    # object, where the stock syntax reads the method as a call and the type as a
+    # variable.
+    - match: '(?<=\):\s|\):)(?:string|number|boolean|object|bigint|symbol|any|unknown|never)\b(?!\s*[(.])'
+      scope: support.type.primitive.ts
     # PascalCase.PascalCase is enum or static access (Direction.Asc, Math.PI): the
     # type is coloured as a class, the member stays white like any property.
     - match: '\b([A-Z][A-Za-z0-9_]*)(\.)([A-Z][A-Za-z0-9_]*)\b(?!\s*\()'
@@ -90,6 +103,23 @@ contexts:
   type-expression:
     - match: '(?=[;,]|$|//)'
       pop: true
+    - include: type-tokens
+
+  # Inside <…>: commas separate type arguments.
+  type-arguments:
+    - match: '>'
+      scope: punctuation.definition.generic.end.ts
+      pop: true
+    - match: ','
+      scope: punctuation.separator.comma.ts
+    - match: '(?=;|$|//)'
+      pop: true
+    - include: type-tokens
+
+  type-tokens:
+    - match: '<'
+      scope: punctuation.definition.generic.begin.ts
+      push: type-arguments
     - match: '\bvoid\b'
       scope: keyword.other.void.ts
     - match: '\b(?:string|number|boolean|null|undefined|any|unknown|never|object|bigint|symbol)\b'
@@ -112,9 +142,12 @@ contexts:
       scope: string.template.ts
     - match: '=>'
       scope: storage.type.function.arrow.ts
+    # A parameter's default value: = {}
+    - match: '='
+      scope: keyword.operator.assignment.ts
     - match: '[|&]'
       scope: keyword.operator.type.ts
-    - match: '[<>\[\](){}.?]'
+    - match: '[\[\](){}.?]'
       scope: punctuation.ts
 
   single-string:

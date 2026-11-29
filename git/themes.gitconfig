@@ -53,19 +53,21 @@
     line-numbers = true
     line-numbers-left-format = "{nm:>4} "
     line-numbers-left-style = "#606366" "#222222"
-    line-numbers-minus-style = "#f77669" "#222222"
+    line-numbers-minus-style = "#a4a3a3" "#222222"
     line-numbers-plus-style = "#c3e887" "#222222"
     line-numbers-right-format = "{np:>4}  "
     line-numbers-right-style = "#606366" "#222222"
     line-numbers-zero-style = "#606366" "#222222"
-    # Diff contents
+    # Diff contents: JetBrains' colours. Removed lines are grey, added lines green,
+    # each with its changed words brighter. joel-side-by-side, below, adds blue for
+    # a changed line.
     inline-hint-style = syntax
-    minus-style = syntax "#4b313a"
-    minus-emph-style = syntax "#73404c"
-    minus-non-emph-style = syntax auto
-    plus-style = syntax "#294436"
-    plus-emph-style = syntax "#447152"
-    plus-non-emph-style = syntax auto
+    minus-style = syntax "#313232"
+    minus-emph-style = syntax "#474a4a"
+    minus-non-emph-style = syntax "#313232"
+    plus-style = syntax "#24302a"
+    plus-emph-style = syntax "#294436"
+    plus-non-emph-style = syntax "#24302a"
     whitespace-error-style = "#bc3f3c" reverse
     # Commit hash
     commit-decoration-style = normal box
@@ -89,3 +91,17 @@
     merge-conflict-ours-diff-header-style = "#fc9867" bold box
     merge-conflict-theirs-diff-header-decoration-style = ''
     merge-conflict-theirs-diff-header-style = "#fc9867" bold overline
+
+# Lazygit's side-by-side renderer, as JetBrains draws it: a changed line is blue
+# on both sides, with its changed words brighter, and whole removed or added lines
+# are grey or green. Delta only pairs a removed and an added line when they're
+# similar enough (max-line-distance), so a line rewritten from scratch shows as
+# removed and added.
+[delta "joel-side-by-side"]
+    side-by-side = true
+    minus-style = syntax "#474a4a"
+    minus-emph-style = syntax "#375570"
+    minus-non-emph-style = syntax "#2c3641"
+    plus-style = syntax "#294436"
+    plus-emph-style = syntax "#375570"
+    plus-non-emph-style = syntax "#2c3641"

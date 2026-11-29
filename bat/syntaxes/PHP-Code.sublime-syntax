@@ -4,8 +4,8 @@
 #
 # Delta only sees the lines in each hunk, so the stock PHP syntax never sees the
 # opening <?php tag and reads the hunk as HTML. This one guesses from the first
-# line instead: markup or Blade starts a Blade template, <?php starts a normal
-# PHP template, and anything else is read as PHP code.
+# line instead: markup or Blade starts a Blade template, and anything else,
+# <?php included, is read as PHP code.
 #
 # It also covers .blade.php files, since delta picks a syntax by the last
 # extension only. A Blade template's <style> blocks are read as CSS Code, and a
@@ -22,6 +22,10 @@ variables:
   html_tag: '(?:html|body|main|header|footer|nav|section|article|aside|div|span|p|a|h[1-6]|ul|ol|li|img|svg|path|button|input|textarea|select|label|form|table|thead|tbody|tr|th|td|code|pre|blockquote|strong|em|small|hr|figure|figcaption|video|canvas|iframe|dialog|details|summary)'
   css_selector: '(?:[.#][a-z_-][\w-]*(?![\w-]*\()|::?[a-z][\w-]*|{{html_tag}}(?=\s*[{,]|[.#\[]|:[a-z]|\s+[>+~]|\s+{{html_tag}}\b))[^=;$]*[{,]\s*$'
   css_at_rule_name: '(?:media|font-face|keyframes|supports|import|layer|container|property|page|charset|namespace|apply|tailwind|theme|utility|variant|custom-variant)\b'
+  # PHP's built-in types: keywords, like JetBrains colours them.
+  php_type_word: '(?:void|never|null|false|true|string|int|float|bool|array|object|callable|iterable|mixed|self|static|parent)'
+  # A whole type: ?int, static|User|null, \App\Models\User
+  php_type: '\??[\w\\]+(?:[|&]\??[\w\\]+)*'
   css_declaration: '(?!default:)-?[a-z]+(?:-[a-z]+)*:\s+(?:[^;()''"]|''[^'']*''|"[^"]*"|\([^()]*\))+;\s*$|[a-z]+(?:-[a-z]+)*:\s[^''"]*(?:\d(?:(?:px|r?em|v[hw]|s|ms|deg|fr)\b|%)|var\(|#[0-9a-fA-F]{3})'
 
 contexts:
@@ -31,8 +35,12 @@ contexts:
     - match: '^\s*\n'
     - match: '^\s*[})\]]+[;,]?\s*\n'
       scope: punctuation.section.block.end.php
-    - match: '(?=^\s*<\?)'
-      push: scope:embedding.php
+    # <?php opens PHP Code, as below. The stock template syntax would take it too,
+    # but it embeds PHP in a way that drops php-extras.
+    - match: '^\s*(<\?(?:php\b|=)?)'
+      captures:
+        1: punctuation.section.embedded.begin.php
+      push: php-code
     # The hunk starts inside a Blade template's <style> block.
     - match: '(?=^\s*(?:{{css_selector}}|@{{css_at_rule_name}}|{{css_declaration}}))'
       push: [blade-template, blade-style]
@@ -47,14 +55,55 @@ contexts:
     - match: '(?=^\s*\S)'
       push: php-code
 
-  # Stock PHP, plus colouring for promoted constructor properties, which it leaves plain:
-  # __construct(public readonly string $name)
+  # Stock PHP, plus php-extras. A ?> hands the rest of the hunk to the stock
+  # template syntax, which reads the HTML after it and any later <?php.
   php-code:
+    - match: '\?>'
+      scope: punctuation.section.embedded.end.php
+      set: scope:embedding.php
     - match: ''
       push: scope:source.php
       with_prototype:
-        - match: '\b(?:public|protected|private|readonly)\b(?=(?:\s+(?:public|protected|private|readonly))*\s+[\w\\?|]+\s+&?(?:\.\.\.)?\$)'
-          scope: storage.modifier.php
+        - match: '(?=\?>)'
+          pop: true
+        - include: php-extras
+
+  # What the stock syntax leaves plain or colours as a class:
+  #
+  #   __construct(public readonly string $name)   the modifiers
+  #   ): void, ): static|User|null                built-in types as keywords, classes as types
+  #   private mixed $m, int|null $x               the same, before a $variable
+  #
+  # These run inside comments and strings too, so each one checks its context: a
+  # return type ends the line or comes before { ; or =>, a type before a $variable
+  # starts with a built-in type or is a union, and a docblock's @param string $x
+  # is skipped.
+  php-extras:
+    # public, protected and private only on a constructor parameter, which ends in ,
+    # or ). The stock syntax reads them on a property (protected Collection $items;)
+    # itself, and loses track without them. It doesn't know readonly anywhere.
+    - match: '\b(?:public|protected|private)\b(?=(?:\s+(?:public|protected|private|readonly))*\s+[\w\\?|]+\s+&?(?:\.\.\.)?\$\w+\s*(?:[,)]|=[^;{]*(?:[,)]|$)))'
+      scope: storage.modifier.php
+    - match: '\breadonly\b(?=(?:\s+(?:public|protected|private))*\s+[\w\\?|]+\s+&?(?:\.\.\.)?\$)'
+      scope: storage.modifier.php
+    - match: '(?<=\):\s|\):)(?={{php_type}}\s*(?:[{;=]|$))'
+      push: type
+    - match: '(?<![\w\\$>:|&?-])(?<!@param\s)(?<!@var\s)(?<!@property\s)(?<!@property-read\s)(?<!@property-write\s)(?=(?:\??{{php_type_word}}\b|[\w\\]+[|&])(?:{{php_type}})?\s+&?(?:\.\.\.)?\$)'
+      push: type
+
+  # A type, up to the first character that can't be part of one.
+  type:
+    - meta_include_prototype: false
+    - match: '\?'
+      scope: storage.type.nullable.php
+    - match: '\b{{php_type_word}}\b'
+      scope: storage.type.php
+    - match: '\\?[A-Za-z_][\w\\]*'
+      scope: support.class.php
+    - match: '[|&]'
+      scope: keyword.operator.type.php
+    - match: '(?![\w\\|&?])'
+      pop: true
 
   comment-tail:
     - meta_scope: comment.block.documentation.php

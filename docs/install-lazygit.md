@@ -191,9 +191,10 @@ A block tag at the start of a line (`<style>`, `</script>` and so on) always end
 guess is corrected at the next one. So does an attribute line like `:class="…"` in a hunk guessed as script: the
 hunk started inside a template binding.
 
-The Vue syntax reads template tags itself, and a new `<tag` ends one left open. This matters because delta runs a
-hunk's removed and added lines through one highlighter: a removed `<a` with its attributes on the next lines would
-otherwise turn an added `<button` into an attribute.
+The Vue, HTML and Blade syntaxes read opening tags themselves, and a new `<tag` ends one left open. This matters
+because delta runs a hunk's removed and added lines through one highlighter: a removed `<a` with its attributes on
+the next lines would otherwise turn an added `<button` into an attribute. In HTML and Blade, `<script>` blocks are
+read separately too, so a `<` in their JavaScript isn't taken for a tag.
 
 In Vue, a selector needs a name after `:` or `&` (`:hover`, `&.active`), so TypeScript lines like
 `: SortDirection.None,` and `&& ready,` don't count. A declaration counts as CSS if the property has a hyphen (`min-width`), or the value has a unit, `%`,
@@ -212,12 +213,12 @@ These wrap or replace a stock syntax so the theme can tell things apart:
 |---|---|---|
 | C Code, C++ Code | `.c`, `.h`, `.cpp`, `.hpp` … | Built-in types (`int`, `char`, `void`) get their own scope, so they're italic cyan while `struct` and `typedef` stay pink. `ALL_CAPS(…)` calls are macros |
 | Rust Code | `.rs` | Primitives (`i32`, `str`) apart from `let`/`const`; CamelCase names and `T` are types; `Type::call()` is a call; `&self` is a keyword |
-| HTML Code | `.html`, `.htm` | `<style>` blocks use the CSS syntax instead of stock CSS |
+| HTML Code | `.html`, `.htm` | `<style>` blocks use the CSS syntax instead of stock CSS. Opening tags are read as above |
 | Python Code | `.py`, `.pyi` | `self` and `cls` in a parameter list are grey |
 | Swift Code | `.swift` | Replaces bat's thin Swift syntax: declarations, types, calls, `from url:` labels, attributes, `#if`, `\(…)` interpolation |
 | TypeScript Code | `.js`, `.mjs`, `.cjs` | Plain JavaScript uses the TypeScript syntax. Bat's Babel syntax scopes `import` and `export` as operators. `.jsx` stays on Babel |
 
-Java and Kotlin use the stock syntaxes, and HTML is the stock syntax apart from `<style>`. The theme colours them
+Java and Kotlin use the stock syntaxes, and HTML is the stock syntax apart from `<style>` and opening tags. The theme colours them
 from the scheme's `JAVA.*`, `KOTLIN_*` and `HTML_*` settings.
 
 The C, C++ and Rust wrappers skip comments and strings, so `int` in `// returns an int` stays a comment.

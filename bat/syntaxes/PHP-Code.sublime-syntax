@@ -79,6 +79,15 @@ contexts:
   # starts with a built-in type or is a union, and a docblock's @param string $x
   # is skipped.
   php-extras:
+    # A catch with no variable, catch (Throwable) (PHP 8). The stock syntax waits
+    # for the $variable and reads everything after it as a class name, so it's
+    # read here instead. It follows a } or starts a line, so a comment or string
+    # that mentions one is left alone.
+    - match: '(?:(?<=\})|(?<=\}\s)|^\s*)(catch)\s*(\()\s*(?={{php_type}}(?:\s*\|\s*{{php_type}})*\s*\))'
+      captures:
+        1: keyword.control.exception.catch.php
+        2: punctuation.section.group.begin.php
+      push: [catch-close, type]
     # public, protected and private only on a constructor parameter, which ends in ,
     # or ). The stock syntax reads them on a property (protected Collection $items;)
     # itself, and loses track without them. It doesn't know readonly anywhere.
@@ -103,6 +112,18 @@ contexts:
     - match: '[|&]'
       scope: keyword.operator.type.php
     - match: '(?![\w\\|&?])'
+      pop: true
+
+  # The rest of a catch (A | B) with no variable, after its first type.
+  catch-close:
+    - meta_include_prototype: false
+    - match: '\s*(\|)\s*'
+      captures:
+        1: keyword.operator.type.php
+      push: type
+    - match: '\s*(\))'
+      captures:
+        1: punctuation.section.group.end.php
       pop: true
 
   comment-tail:

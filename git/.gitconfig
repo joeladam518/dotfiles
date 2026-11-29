@@ -1,11 +1,15 @@
 [user]
     name = Joel Haker
+    # Needs gpg. Key ID from: gpg --list-secret-keys --keyid-format=long
+    # signingkey = YOUR_KEY_ID
 [color]
     ui = true
     status = auto
-# Needs gpg and a signing key (user.signingkey)
+# Sign every commit and tag. Needs gpg and user.signingkey (see docs/gpg-signing-commits.md)
 # [commit]
     # gpgsign = true
+# [tag]
+    # gpgSign = true
 [core]
     editor = vim
     # pager = delta # delta has to be installed -> https://github.com/dandavison/delta
@@ -37,8 +41,6 @@
 [alias]
     amend = commit --amend
     br = branch
-    # Needs gpg
-    #commit = commit -S
     cp = cherry-pick
     d = diff --histogram
     dt = difftool

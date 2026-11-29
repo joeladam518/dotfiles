@@ -8,5 +8,7 @@ git:
   # The first renderer is the default. Press | to cycle to the next one, \ to go back.
   diffRenderers:
     - command: delta --dark --paging=never
-    - command: delta --dark --paging=never --side-by-side
+    # --features replaces the features in ~/.gitconfig, so joel is named again.
+    # joel-side-by-side turns on side-by-side and its colours.
+    - command: delta --dark --paging=never --features "joel joel-side-by-side"
 

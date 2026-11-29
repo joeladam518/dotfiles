@@ -70,12 +70,14 @@
             </dict>
         </dict>
 
-        <!-- Keywords: class, function, public, const, return, if, new, import -->
+        <!-- Keywords: class, function, public, const, return, if, new, import, and
+             TypeScript's built-in types (string, boolean, object), which JetBrains
+             colours as keywords -->
         <dict>
             <key>name</key>
             <string>Keyword</string>
             <key>scope</key>
-            <string>keyword, storage.type, storage.modifier, keyword.operator.word, entity.name.tag</string>
+            <string>keyword, storage.type, storage.modifier, keyword.operator.word, entity.name.tag, source.ts support.type.primitive, source.ts support.type.builtin</string>
             <key>settings</key>
             <dict>
                 <key>foreground</key>
@@ -83,12 +85,12 @@
             </dict>
         </dict>
 
-        <!-- Operators -->
+        <!-- Operators, including the => of an arrow function -->
         <dict>
             <key>name</key>
             <string>Operator</string>
             <key>scope</key>
-            <string>keyword.operator</string>
+            <string>keyword.operator, storage.type.function.arrow</string>
             <key>settings</key>
             <dict>
                 <key>foreground</key>
@@ -96,12 +98,12 @@
             </dict>
         </dict>
 
-        <!-- Types and class names, including PHP type hints (storage.type.php) -->
+        <!-- Types and class names. PHP's built-in types (storage.type.php) fall to Keyword -->
         <dict>
             <key>name</key>
             <string>Type</string>
             <key>scope</key>
-            <string>entity.name.class, entity.name.type, entity.other.inherited-class, support.class, support.type, storage.type.php, entity.other.attribute-name</string>
+            <string>entity.name.class, entity.name.type, entity.other.inherited-class, support.class, support.type, entity.other.attribute-name</string>
             <key>settings</key>
             <dict>
                 <key>foreground</key>
@@ -488,6 +490,22 @@
             <dict>
                 <key>foreground</key>
                 <string>#FFAF00</string>
+            </dict>
+        </dict>
+
+        <!-- TypeScript object keys are white. A quoted key stays a string and a
+             method key a function, since their own scopes are deeper. A hunk that
+             starts inside an object literal reads its keys (meta: {) as labels;
+             labels are rare in TypeScript, so they're white too. -->
+        <dict>
+            <key>name</key>
+            <string>TypeScript object key</string>
+            <key>scope</key>
+            <string>source.ts meta.object-literal.key, source.ts entity.name.label</string>
+            <key>settings</key>
+            <dict>
+                <key>foreground</key>
+                <string>#DCDCDC</string>
             </dict>
         </dict>
 

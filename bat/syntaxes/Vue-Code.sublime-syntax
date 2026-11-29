@@ -29,11 +29,16 @@ variables:
   css_number_value: '[a-z]+:\s-?[\d.]+;\s*$'
   css_keyword_value: '[a-z]+:\s(?:none|auto|inherit|initial|unset|center|block|flex|grid|inline(?:-[a-z]+)?|absolute|relative|fixed|sticky|hidden|visible|pointer|transparent|currentColor|bold|normal|solid|dashed|nowrap|wrap)\b[^''"]*;'
   # A selector line ends in { or a comma. A TypeScript chain like .then(x => { ends
-  # that way too, but there the name runs straight into its (.
-  css_selector: '(?:[.#][\w-]+(?![\w-]*\()|&|:)[^=;]*[{,]\s*$'
+  # that way too, but there the name runs straight into its (. A pseudo-class
+  # starts with a name (:hover), and & isn't &&, so the TypeScript continuations
+  # `: SortDirection.None,` and `&& ready,` don't count.
+  css_selector: '(?:[.#][\w-]+(?![\w-]*\()|&(?!&)|::?[a-z][\w-]*)[^=;]*[{,]\s*$'
   # A block tag at the start of a line always ends the block before it, so one
   # wrong guess about where a hunk starts can't run past it.
   block_edge: '^</?(?:script|style|template)\b'
+  # An attribute line: :prop="…", @click="…", v-bind="…", aria-label="…". TypeScript
+  # never starts a line like that.
+  attribute_line: '^\s*(?:[:@#][\w:.\[\]-]*|v-[\w:.\[\]-]*|[a-z]+-[\w:.-]*)="'
 
 contexts:
   main:
@@ -117,13 +122,17 @@ contexts:
     - match: "'[^']*'"
       scope: string.quoted.single.html
 
+  # An attribute line means the guess was wrong: the hunk started in a template
+  # binding like :class="[ … ]", so the rest is the template, inside a tag.
   script-body:
     - match: '(?=</script\s*>|{{block_edge}})'
       pop: true
+    - match: '(?={{attribute_line}})'
+      set: [template-body, tag-attributes]
     - match: ''
       push: scope:source.ts.code
       with_prototype:
-        - match: '(?=</script\s*>|{{block_edge}})'
+        - match: '(?=</script\s*>|{{block_edge}}|{{attribute_line}})'
           pop: true
 
   style-body:
@@ -145,6 +154,15 @@ contexts:
       with_prototype:
         - match: '(?={{block_edge}})'
           pop: true
+        # Opening tags are read here, not by the stock syntax. Delta runs a hunk's
+        # removed and added lines through one highlighter, so a removed `<a` left
+        # open would turn an added `<button` into an attribute; tag-attributes ends
+        # the tag at the next <.
+        - match: '(<)([A-Za-z][\w.:-]*)'
+          captures:
+            1: punctuation.definition.tag.begin.html
+            2: entity.name.tag.html
+          push: tag-attributes
         - match: '\{\{'
           scope: punctuation.section.embedded.begin.vue
           push: interpolation
@@ -156,10 +174,13 @@ contexts:
             3: punctuation.definition.string.begin.html
           push: binding-value
 
-  # The rest of a tag whose start is above the hunk: attributes up to > or />.
+  # A tag's attributes, up to > or />. A < means the tag was never closed.
   tag-attributes:
+    - meta_include_prototype: false
     - match: '/?>'
       scope: punctuation.definition.tag.end.html
+      pop: true
+    - match: '(?=<[A-Za-z/!])'
       pop: true
     - match: '((?:[:@#]|v-)[\w:.\[\]-]*)(=)(")'
       captures:
@@ -171,7 +192,7 @@ contexts:
       captures:
         1: entity.other.attribute-name.html
         2: punctuation.separator.key-value.html
-    - match: '[\w:.-]+'
+    - match: '[#:@]?[\w:.-]+'
       scope: entity.other.attribute-name.html
     - match: '"[^"]*"'
       scope: string.quoted.double.html

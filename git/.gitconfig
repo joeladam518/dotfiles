@@ -3,14 +3,15 @@
 [color]
     ui = true
     status = auto
+# Needs gpg and a signing key (user.signingkey)
 # [commit]
     # gpgsign = true
 [core]
     editor = vim
     # pager = delta # delta has to be installed -> https://github.com/dandavison/delta
+# Needs delta: https://github.com/dandavison/delta (see docs/install-lazygit.md)
 # [delta]
     # features = joel
-    # #side-by-side = true
     # navigate = true
     # dark = true
     # true-color = always
@@ -18,21 +19,25 @@
     tool = vimdiff
     colorMoved = default
     algorithm = patience
+# The joel delta theme. install.sh copies this file to ~/.gitconfig, so the path
+# is relative to your home folder.
 # [include]
-    # path = ./themes.gitconfig
+    # path = ./repos/dotfiles/git/themes.gitconfig
 [init]
     templatedir = ./.git_template
     defaultBranch = master
+# Needs delta
 # [interactive]
     # diffFilter = delta --color-only
 [merge]
-    # conflictstyle = zdiff3 # delta requires this
+    # conflictstyle = zdiff3 # delta recommends this; needs git 2.35+
     renamelimit = 2415
 [pull]
     rebase = true
 [alias]
     amend = commit --amend
     br = branch
+    # Needs gpg
     #commit = commit -S
     cp = cherry-pick
     d = diff --histogram
@@ -43,6 +48,6 @@
     lgr = l --graph
     wtf = log --pretty=format:'%C(auto,yellow)%H%Creset%C(auto)%d%Creset - %C(auto,blue)%cn%Creset - %C(auto,green)(%ar)%Creset%n %-s%n' --stat
     st = status
-    # git add/remove with fzf
-    stg = "! git ls-files -m -o --exclude-standard | fzf --print0 -m | xargs -0 -t -o git add"
-    unstg = "! git diff --cached --name-only | fzf --print0 -m | xargs -0 -t -o git reset -q"
+    # git add/remove with fzf. Needs fzf
+    #stg = "! git ls-files -m -o --exclude-standard | fzf --print0 -m | xargs -0 -t -o git add"
+    #unstg = "! git diff --cached --name-only | fzf --print0 -m | xargs -0 -t -o git reset -q"

@@ -112,7 +112,8 @@ contexts:
       pop: true
 
   # HTML with Blade's echoes, comments and directives layered on top.
-  # <style> is read as CSS Code, as in HTML Code.
+  # <style> is read as CSS Code, and opening tags as in HTML Code: a tag left open
+  # by a removed line in delta can't swallow the next one.
   blade-template:
     - match: ''
       push: scope:text.html.basic
@@ -123,6 +124,69 @@ contexts:
             1: punctuation.definition.tag.begin.html
             2: entity.name.tag.style.html
           push: [blade-style, scope:text.html.code#style-tag-rest]
+        - match: '(<)(script)\b'
+          captures:
+            1: punctuation.definition.tag.begin.html
+            2: entity.name.tag.script.html
+          push: [blade-script, scope:text.html.code#style-tag-rest]
+        - include: blade-tag-open
+
+  # HTML Code's tag-open, with Blade read inside tags, values and comments.
+  blade-tag-open:
+    - match: '<!--'
+      scope: punctuation.definition.comment.begin.html
+      push: blade-html-comment
+    - match: '(<)([A-Za-z][\w.:-]*)'
+      captures:
+        1: punctuation.definition.tag.begin.html
+        2: entity.name.tag.html
+      push: blade-tag-attributes
+
+  blade-html-comment:
+    - meta_include_prototype: false
+    - meta_scope: comment.block.html
+    - match: '-->'
+      scope: punctuation.definition.comment.end.html
+      pop: true
+    - include: blade
+
+  blade-tag-attributes:
+    - meta_include_prototype: false
+    - include: blade
+    - match: '"'
+      scope: punctuation.definition.string.begin.html
+      push: blade-attribute-double
+    - match: "'"
+      scope: punctuation.definition.string.begin.html
+      push: blade-attribute-single
+    - include: scope:text.html.code#tag-attribute-rules
+
+  blade-attribute-double:
+    - meta_include_prototype: false
+    - meta_scope: string.quoted.double.html
+    - match: '"'
+      scope: punctuation.definition.string.end.html
+      pop: true
+    - include: blade
+
+  blade-attribute-single:
+    - meta_include_prototype: false
+    - meta_scope: string.quoted.single.html
+    - match: "'"
+      scope: punctuation.definition.string.end.html
+      pop: true
+    - include: blade
+
+  # JavaScript up to </script>, as in HTML Code, with Blade's {{ }} and @json.
+  blade-script:
+    - match: '(?=</script\s*>)'
+      pop: true
+    - match: ''
+      push: scope:source.js
+      with_prototype:
+        - include: blade
+        - match: '(?=</script\s*>)'
+          pop: true
 
   # CSS up to </style>, which is left for HTML to read. Blade is listed again
   # because a nested with_prototype doesn't keep the outer one.
@@ -155,6 +219,7 @@ contexts:
       scope: keyword.control.blade
 
   blade-comment:
+    - meta_include_prototype: false
     - meta_scope: comment.block.blade
     - match: '--\}\}'
       scope: punctuation.definition.comment.end.blade

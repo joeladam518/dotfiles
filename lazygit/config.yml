@@ -3,6 +3,8 @@
 gui:
   # Fraction of the screen the side panels take (default 0.3333). Leaves more room for the diff.
   sidePanelWidth: 0.2
+  # Show changed files as a flat list instead of a folder tree. Press ` to toggle.
+  showFileTree: false
 
 git:
   # The first renderer is the default. Press | to cycle to the next one, \ to go back.

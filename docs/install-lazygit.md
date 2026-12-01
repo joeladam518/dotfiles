@@ -89,7 +89,7 @@ bat --list-themes | grep 'Joels Monokai'
 delta --list-languages | grep -c ' Code '
 ```
 
-The theme name should print, and the count should be `9`: one per file in `bat/syntaxes/`.
+The theme name should print, and the count should be `10`: one per file in `bat/syntaxes/`.
 
 **Rebuild the cache** with `bat cache --build` after you edit the theme or a syntax, or upgrade bat. Otherwise the
 change won't show up.

@@ -22,11 +22,11 @@ alias ll='ls -AFl'
 
 # fzf aliases - checks to see if the command exists before adding the alias
 if command -v code > /dev/null; then
-    alias codeit='code "$(fzf -m)";'
+    alias codeit='fzf -m --print0 | xargs -0 -r code'
 fi
 
 if command -v open > /dev/null; then
-    alias openit='open "$(fzf -m)";'
+    alias openit='fzf -m --print0 | xargs -0 -r open'
 fi
 
 alias skeeter-dev='docker run --rm -it --name skeeter -v "$PWD":/work -v skeeter-cargo:/root/.cargo/registry skeeter-dev bash'

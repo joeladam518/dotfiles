@@ -19,7 +19,8 @@ alias osinfo='dotfiles osinfo'
 alias clear='clear;pwd;'
 
 # Alias for fuzzy finder
-alias vimit='vim "$(fzf -m)";'
+# -o reopens the terminal for vim's input
+alias vimit='fzf -m --print0 | xargs -0 -r -o vim'
 
 # Use htop instead of top
 if command -v htop > /dev/null; then

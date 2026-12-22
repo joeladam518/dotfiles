@@ -6,20 +6,21 @@ My shell configuration files for Linux workstations, Mac workstations, and Linux
 
 ```
 shell/
-├── linux/
-│   ├── .bashrc           ← bash entry point (symlink to ~/.bashrc)
-│   ├── .zshrc            ← zsh entry point (symlink to ~/.zshrc)
-│   ├── aliases.sh        ← sources shared + debian + dev aliases
-│   └── functions.sh      ← sources shared + debian + dev functions
+├── debian/
+│   ├── pc/                   ← Linux workstations
+│   │   ├── .bashrc           ← bash entry point (symlink to ~/.bashrc)
+│   │   ├── .zshrc            ← zsh entry point (symlink to ~/.zshrc)
+│   │   ├── aliases.sh        ← sources shared + debian + dev aliases
+│   │   └── functions.sh      ← sources shared + debian + dev functions
+│   └── server/               ← Linux servers
+│       ├── .bashrc           ← bash entry point (symlink to ~/.bashrc)
+│       ├── aliases.sh        ← sources shared + debian aliases
+│       └── functions.sh      ← sources shared + debian functions
 ├── mac/
 │   ├── .bash_profile     ← bash entry point (symlink to ~/.bash_profile)
 │   ├── .zshrc            ← zsh entry point (symlink to ~/.zshrc)
 │   ├── aliases.sh        ← sources shared + dev aliases + mac-specific
 │   └── functions.sh      ← sources shared + dev functions
-├── server/
-│   ├── .bashrc           ← bash entry point (symlink to ~/.bashrc)
-│   ├── aliases.sh        ← sources shared + debian aliases
-│   └── functions.sh      ← sources shared + debian functions
 └── shared/
     ├── aliases.sh        ← common aliases (both bash and zsh)
     ├── functions.sh      ← common functions (both bash and zsh)
@@ -39,6 +40,9 @@ ln -sf ~/repos/dotfiles/shell/debian/pc/.bashrc ~/.bashrc
 
 # Linux (zsh)
 ln -sf ~/repos/dotfiles/shell/debian/pc/.zshrc ~/.zshrc
+
+# Server (bash)
+ln -sf ~/repos/dotfiles/shell/debian/server/.bashrc ~/.bashrc
 
 # Mac (bash)
 ln -sf ~/repos/dotfiles/shell/mac/.bash_profile ~/.bash_profile

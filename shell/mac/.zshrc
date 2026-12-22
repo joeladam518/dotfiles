@@ -163,4 +163,11 @@ autoload -Uz compinit
 compinit
 # End of Docker CLI completions
 
+# Added by Antigravity CLI installer
+export PATH="/Users/jhaker/.local/bin:$PATH"
+
+# for skeeter-net
+export BINDGEN_EXTRA_CLANG_ARGS="-I$(brew --prefix)/include"
+
 unset DOTFILES_DIR HOMEBREW_DIR ZSH_DIR
+

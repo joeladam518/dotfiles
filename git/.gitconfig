@@ -43,7 +43,8 @@
     # The joel delta theme. The path is relative to the home folder
     # path = ./repos/dotfiles/git/themes.gitconfig
 [init]
-    templatedir = ./.git_template
+    # Uncomment only after creating the folder, or git init warns it is missing
+    # templatedir = ~/.git_template
     defaultBranch = master
 # @needs delta
 # [interactive]

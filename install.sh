@@ -3,13 +3,13 @@
 set -Eeo pipefail
 
 DOTFILES_REPO="https://github.com/joeladam518/dotfiles.git"
+mkdir -p "${HOME}/repos"
 REPOS_DIR="$(cd "${HOME}/repos" > /dev/null 2>&1 && pwd -P)"
 DOTFILES_DIR="${REPOS_DIR}/dotfiles"
 
 # Clone the repo if it doesn't exist (supports running via curl/wget pipe)
 if [ ! -d "$DOTFILES_DIR" ]; then
     echo "Cloning dotfiles into ${DOTFILES_DIR}..."
-    mkdir -p "${REPOS_DIR}"
     git clone "$DOTFILES_REPO" "$DOTFILES_DIR"
 fi
 
@@ -45,12 +45,8 @@ detect_env() {
             return
             ;;
         Linux)
-            # Check if a graphical desktop target is the default (workstation)
-            if systemctl get-default 2>/dev/null | grep -q "graphical"; then
-                echo "linux"
-                return
-            fi
-            # Fallback: check for installed X/Wayland sessions
+            # A workstation has X/Wayland sessions installed. Don't use the default
+            # systemd target: servers can report graphical.target without a desktop.
             if [ -d "/usr/share/xsessions" ] && [ -n "$(ls /usr/share/xsessions/ 2>/dev/null)" ]; then
                 echo "linux"
                 return

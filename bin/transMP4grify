@@ -51,8 +51,8 @@ validate_filepaths() {
 parse_long_options() {
     case "$1" in
         help) usage; exit ;;
-        dont-confirm) dont_confirm="0" ;;
-        include-audio) include_audio="0" ;;
+        dont-confirm) dont_confirm="1" ;;
+        include-audio) include_audio="1" ;;
         *) invalid_option "-${OPTARG}" ;;
     esac
 

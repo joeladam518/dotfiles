@@ -115,7 +115,7 @@ def _get_available_php_versions() -> List[str]:
 def _get_installed_php_packages(version: Optional[str] = None) -> List[str]:
     """Get the currently installed php packages"""
     cmd = r"dpkg -l | grep -E '^[a-zA-Z]*\s*php%s' | sed 's/^[a-zA-Z]*\s*//' | sed 's/\s\{3,\}.*$//' | tr '\n' ' '"
-    packages = run.command(cmd % (version or '*'), capture_output=True)
+    packages = run.command(cmd % (version or ''), capture_output=True)
     packages = packages.strip().split(' ')
     return list(filter(bool, packages))
 

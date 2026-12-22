@@ -41,14 +41,14 @@ extract()
         *.tar.bz2) tar -xvjf "$FILE_PATH" ;;
         *.tar.gz) tar -xvzf "$FILE_PATH" ;;
         *.bz2) bunzip2 "$FILE_PATH" ;;
-        *.rar) unrar -x "$FILE_PATH" ;;
+        *.rar) unrar x "$FILE_PATH" ;;
         *.gz) gunzip "$FILE_PATH" ;;
         *.tar) tar -xvf "$FILE_PATH" ;;
         *.tbz2) tar -xvjf "$FILE_PATH" ;;
         *.tgz) tar -xvzf "$FILE_PATH" ;;
         *.zip) unzip "$FILE_PATH" ;;
         *.Z) uncompress "$FILE_PATH" ;;
-        *.7z) 7z -x "$FILE_PATH" ;;
+        *.7z) 7z x "$FILE_PATH" ;;
         *) echo "'${FILE_PATH}' cannot be extracted via >extract<" 1>&2; return 1 ;;
     esac
 

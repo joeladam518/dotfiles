@@ -18,14 +18,15 @@ fi
 
 # fzf aliases - checks to see if the command exists before adding the alias
 if command -v code > /dev/null; then
-    alias codeit='code "$(fzf -m)";'
+    alias codeit='fzf -m --print0 | xargs -0 -r code'
 fi
 
 if command -v xdg-open > /dev/null; then
-    alias openit='xdg-open "$(fzf -m)";'
+    # xdg-open only takes one file at a time
+    alias openit='fzf -m --print0 | xargs -0 -r -n 1 xdg-open'
 fi
 
 if command -v subl > /dev/null; then
-    alias sublit='subl "$(fzf -m)";'
+    alias sublit='fzf -m --print0 | xargs -0 -r subl'
 fi
 

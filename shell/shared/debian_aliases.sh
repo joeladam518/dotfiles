@@ -18,7 +18,12 @@ if [ -x /usr/bin/dircolors ]; then
 fi
 
 # ls aliases
-alias ls='ls --color=auto --group-directories-first'
+# Only the Rust coreutils (uutils) get --sort=name: GNU ls older than 9.6 rejects it
+if command ls --version 2>/dev/null | grep -q 'uutils'; then
+    alias ls='ls --color=auto --group-directories-first --sort=name'
+else
+    alias ls='ls --color=auto --group-directories-first'
+fi
 alias l='ls -lhpv'    # ll without hidden files/directories
 alias ll='ls -Alphv'    # Detailed ls with hidden files/directories
 # alias lm='ll | more'    # Pipe through 'more'

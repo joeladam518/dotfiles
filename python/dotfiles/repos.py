@@ -18,6 +18,7 @@ def _get_repo_aliases(repos_directory: str, aliases_file: str) -> dict:
     try:
         with open(aliases_file, 'r', encoding='utf-8') as file:
             config_parser = ConfigParser()
+            config_parser.optionxform = str  # Keep the case of alias names
             config_parser.read_string(f'[{SECTION_NAME}]\n' + file.read())
             aliases_config = config_parser.items(SECTION_NAME)
     except FileNotFoundError:

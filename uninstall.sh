@@ -30,10 +30,7 @@ detect_env() {
             return
             ;;
         Linux)
-            if systemctl get-default 2>/dev/null | grep -q "graphical"; then
-                echo "linux"
-                return
-            fi
+            # Keep in step with detect_env in install.sh
             if [ -d "/usr/share/xsessions" ] && [ -n "$(ls /usr/share/xsessions/ 2>/dev/null)" ]; then
                 echo "linux"
                 return
@@ -54,8 +51,18 @@ detect_env() {
 unlink_config() {
     local dest="$1"
 
-    if [ -L "$dest" ] && [[ "$(readlink "$dest")" == "${DOTFILES_DIR}/"* ]]; then
+    local target
+
+    if [ ! -L "$dest" ]; then
+        return 0
+    fi
+
+    target="$(readlink "$dest")"
+
+    if [[ "$target" == "${DOTFILES_DIR}/"* ]] || [[ "$target" == "${HOME}/repos/dotfiles/"* ]]; then
         rm -v "$dest"
+    else
+        echo "Left alone: ${dest} → ${target} (not a dotfiles link)"
     fi
 }
 
@@ -155,27 +162,21 @@ fi
 cd "$HOME" || exit 1
 
 # Remove the rc symlink
-if [ -L "${HOME}/${rcfile}" ]; then
-    rm -v "${HOME}/${rcfile}"
-fi
+unlink_config "${HOME}/${rcfile}"
 
-# Restore backup if it exists
+# Restore the backup, but never over an rc file that's still there
 if [ -f "${HOME}/${rcfile}.old" ]; then
-    mv "${HOME}/${rcfile}.old" "${HOME}/${rcfile}"
-    echo "Restored ${rcfile}.old → ${rcfile}"
+    if [ -e "${HOME}/${rcfile}" ] || [ -L "${HOME}/${rcfile}" ]; then
+        echo "Kept ${rcfile}: not restoring ${rcfile}.old over it"
+    else
+        mv "${HOME}/${rcfile}.old" "${HOME}/${rcfile}"
+        echo "Restored ${rcfile}.old → ${rcfile}"
+    fi
 fi
 
-if [ -L "${HOME}/.vim" ]; then
-    rm -v "${HOME}/.vim"
-fi
-
-if [ -L "${HOME}/.vimrc" ]; then
-    rm -v "${HOME}/.vimrc"
-fi
-
-if [ -L "${HOME}/.tmux.conf" ]; then
-    rm -v "${HOME}/.tmux.conf"
-fi
+unlink_config "${HOME}/.vim"
+unlink_config "${HOME}/.vimrc"
+unlink_config "${HOME}/.tmux.conf"
 
 if [ "$env" = "server" ]; then
     exit 0

@@ -6,6 +6,26 @@ This file provides guidance to AI Agents when working with code in this reposito
 
 A personal dotfiles repository containing shell configurations, editor settings, terminal configs, and utility scripts. Installed via symlinks to support three system types: `linux`, `mac`, and `server`.
 
+## This Repo Is Public
+
+**Never add anything that exposes personal, private or work information.** Anything pushed stays in the git history,
+even if a later commit removes it.
+
+Keep these out of code, comments, docs, examples, test data and commit messages:
+
+- **Secrets**: passwords, tokens, API keys, private keys, `.env` contents
+- **Personal info**: email addresses, phone numbers, home addresses, usernames in paths (use `$HOME` or `~`)
+- **Private repos**: their names, paths, URLs or contents
+- **Work info**: employer, client and project names, internal domains, hostnames, IP addresses, internal tooling
+
+Before staging or suggesting a commit:
+
+1. Read the full `git diff --cached` and check it against this list.
+2. Put machine-specific or private settings in an untracked file outside the repo, and source it if it exists.
+3. If you're unsure whether something is private, leave it out and ask.
+
+Some work references are already in the repo. They aren't a precedent: don't add more, and don't copy them elsewhere.
+
 ## Installation
 
 The install script is self-bootstrapping — it clones the repo to `~/repos/dotfiles` if not already present, then re-execs from there.
@@ -21,7 +41,7 @@ Or manually:
 ./uninstall.sh [--bash|--zsh] [-e {linux|mac|server}]
 ```
 
-The environment (`linux`, `mac`, `server`) is detected automatically via `uname` and `systemctl get-default`. Use `-e`/`--env` to override. Shell defaults to bash; pass `--zsh` for zsh. The install script symlinks the rc file, vimrc, vim plugins, and tmux config into `$HOME`. Git config is copied (not symlinked) for linux/mac only. Existing rc files are preserved as `.bashrc.old` / `.zshrc.old`. Re-running install on a machine with a stale symlink (e.g. from an old `bashrc/` path) will automatically update it to the new `shell/` location.
+The environment (`linux`, `mac`, `server`) is detected automatically via `uname` and, on Linux, whether any X/Wayland desktop sessions are installed. Use `-e`/`--env` to override. Shell defaults to bash; pass `--zsh` for zsh. The install script symlinks the rc file, vimrc, vim plugins, and tmux config into `$HOME`. Git config is copied (not symlinked) for linux/mac only. Existing rc files are preserved as `.bashrc.old` / `.zshrc.old`. Re-running install on a machine with a stale symlink (e.g. from an old `bashrc/` path) will automatically update it to the new `shell/` location.
 
 ## Linting
 
@@ -39,15 +59,16 @@ Platform-specific entry points source shared components. Both bash and zsh confi
 
 ```
 shell/
-├── linux/     — .bashrc, .zshrc, aliases.sh, functions.sh
+├── debian/
+│   ├── pc/     — .bashrc, .zshrc, aliases.sh, functions.sh (`linux` env)
+│   └── server/ — .bashrc, aliases.sh, functions.sh (`server` env)
 ├── mac/       — .bash_profile, .zshrc, aliases.sh, functions.sh
-├── server/    — .bashrc, aliases.sh, functions.sh
 └── shared/    — aliases.sh, functions.sh, dev_aliases.sh, dev_functions.sh,
                  debian_aliases.sh, debian_functions.sh
 ```
 
-- `shell/{linux,server}/.bashrc` or `shell/mac/.bash_profile` — bash entry points
-- `shell/{linux,mac}/.zshrc` — zsh entry points (oh-my-zsh)
+- `shell/debian/{pc,server}/.bashrc` or `shell/mac/.bash_profile` — bash entry points
+- `shell/{debian/pc,mac}/.zshrc` — zsh entry points (oh-my-zsh)
 - `shell/shared/` — common aliases and functions sourced by all platforms and both shells
 
 ### Python CLI (`python/dotfiles/`)

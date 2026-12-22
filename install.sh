@@ -229,7 +229,20 @@ else
     rcfile=".bashrc"
 fi
 
-rc_src="${DOTFILES_DIR}/shell/${env}/${rcfile}"
+# Map the environment to its folder under shell/
+case "$env" in
+    linux)
+        shell_dir="debian/pc"
+        ;;
+    server)
+        shell_dir="debian/server"
+        ;;
+    *)
+        shell_dir="$env"
+        ;;
+esac
+
+rc_src="${DOTFILES_DIR}/shell/${shell_dir}/${rcfile}"
 
 if [ ! -f "$rc_src" ]; then
     cmsg -r "Error: ${rc_src} does not exist"

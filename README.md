@@ -57,7 +57,7 @@ cd ~/repos/dotfiles
 | `-h`, `--help` | Show usage |
 
 If `--env` is omitted, the script detects the environment automatically
-(`uname` + `systemctl get-default`).
+(`uname`, plus installed desktop sessions on Linux).
 
 ## Uninstall
 

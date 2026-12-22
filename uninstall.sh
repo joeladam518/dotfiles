@@ -51,15 +51,19 @@ detect_env() {
 unlink_config() {
     local dest="$1"
 
-    local target
+    local repos_dir target
 
     if [ ! -L "$dest" ]; then
         return 0
     fi
 
     target="$(readlink "$dest")"
+    # install.sh resolves symlinks in ~/repos before linking, so match that path too
+    repos_dir="$(cd "${HOME}/repos" > /dev/null 2>&1 && pwd -P || true)"
 
-    if [[ "$target" == "${DOTFILES_DIR}/"* ]] || [[ "$target" == "${HOME}/repos/dotfiles/"* ]]; then
+    if [[ "$target" == "${DOTFILES_DIR}/"* ]] ||
+        [[ "$target" == "${HOME}/repos/dotfiles/"* ]] ||
+        [[ -n "$repos_dir" && "$target" == "${repos_dir}/dotfiles/"* ]]; then
         rm -v "$dest"
     else
         echo "Left alone: ${dest} → ${target} (not a dotfiles link)"

@@ -38,3 +38,8 @@ Thumbs.db
 __pycache__/
 *.py[cod]
 *$py.class
+
+# Personal agent settings
+/.claude/settings.local.json
+/AGENTS.local.md
+/CLAUDE.local.md

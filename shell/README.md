@@ -20,7 +20,7 @@ shell/
 │   ├── .bash_profile     ← bash entry point (symlink to ~/.bash_profile)
 │   ├── .zshrc            ← zsh entry point (symlink to ~/.zshrc)
 │   ├── aliases.sh        ← sources shared + dev aliases + mac-specific
-│   └── functions.sh      ← sources shared + dev functions
+│   └── functions.sh      ← sources shared + dev functions + ~/.shell_local.sh
 └── shared/
     ├── aliases.sh        ← common aliases (both bash and zsh)
     ├── functions.sh      ← common functions (both bash and zsh)

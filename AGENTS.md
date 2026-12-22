@@ -21,7 +21,8 @@ Keep these out of code, comments, docs, examples, test data and commit messages:
 Before staging or suggesting a commit:
 
 1. Read the full `git diff --cached` and check it against this list.
-2. Put machine-specific or private settings in an untracked file outside the repo, and source it if it exists.
+2. Put machine-specific or private settings in `~/.shell_local.sh`, which is outside the repo. The Mac shell
+   config sources it if it exists.
 3. If you're unsure whether something is private, leave it out and ask.
 
 Some work references are already in the repo. They aren't a precedent: don't add more, and don't copy them elsewhere.

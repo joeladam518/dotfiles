@@ -26,6 +26,9 @@ Before staging or suggesting a commit:
 
 Some work references are already in the repo. They aren't a precedent: don't add more, and don't copy them elsewhere.
 
+**Approved exception:** `bin/dkr` can stay, including the company and tool names already in it. This covers that file
+only, and doesn't allow adding new work info to it.
+
 ## Installation
 
 The install script is self-bootstrapping — it clones the repo to `~/repos/dotfiles` if not already present, then re-execs from there.
@@ -100,7 +103,6 @@ Executable scripts added to `$PATH` by the bashrc files:
 - `cmsg` — colorized terminal messages
 - `dkr` — Docker helper
 - `dotfiles` — Python CLI wrapper
-- `proxify` — proxy configuration
 - `transMP4grify` — video conversion for Jira uploads
 
 ### Config Files

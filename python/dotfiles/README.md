@@ -36,10 +36,10 @@ Entry point: `main.py:cli()` → `args.handler(args)`
 
 | File | Purpose |
 |---|---|
-| `main.py` | Parser tree + `cli()` entry point + `cmd_osinfo()` |
+| `main.py` | `_build_parser()`, `cli()` entry point, completion tokens |
 | `php.py` | `cmd_install_php()`, `cmd_uninstall_php()`, composer helpers |
 | `repos.py` | `cmd_repos()`, `_get_repo_aliases()` |
-| `osinfo.py` | OS detection helpers (`id()`, `codename()`, `ostype()`, …) |
+| `osinfo.py` | `cmd_osinfo()`, OS detection helpers (`id()`, `codename()`, `ostype()`, …) |
 | `utils.py` | `installed()`, `array_unique()`, `array_wrap()`, `array_exclude()` |
 | `console.py` | Colorized output, `confirm()`, `choice()` |
 | `run.py` | `command()` / `script()` subprocess helpers |
@@ -48,17 +48,40 @@ Entry point: `main.py:cli()` → `args.handler(args)`
 
 ## Adding a new command
 
-1. Write a handler function anywhere (or in a new module):
-   ```python
-   def cmd_foo(args: Namespace) -> None:
-       ...
-   ```
-2. Add a parser in `main.py:_build_parser()`:
-   ```python
-   foo_parser = subparsers.add_parser('foo', help='...')
-   foo_parser.add_argument(...)
-   foo_parser.set_defaults(handler=cmd_foo)
-   ```
-3. Import the handler at the top of `main.py`.
+1. In the command's module, put its parser code directly above its handler:
 
-That's it — no base classes, no registration dictionaries.
+   ```python
+   def _configure_parser(p: ArgumentParser) -> None:
+       """Add foo arguments to a parser or subparser"""
+       p.add_argument('name', help='the name to print')
+       p.set_defaults(handler=cmd_foo)
+
+
+   def add_parser(subparsers: _SubParsersAction) -> ArgumentParser:
+       """Register the foo subcommand with a parent subparsers group"""
+       p = subparsers.add_parser(
+           'foo',
+           description='Print a name',
+           help='print a name',
+       )
+       _configure_parser(p)
+       return p
+
+
+   def cmd_foo(args: Namespace) -> None:
+       """Handle the `dotfiles foo` command"""
+       print(args.name)
+   ```
+
+2. Import it in `main.py` and register it in `_build_parser()`:
+
+   ```python
+   from dotfiles.foo import add_parser as _add_foo_parser
+
+   # Command: `dotfiles foo`
+   _add_foo_parser(subparsers)
+   ```
+
+3. Add the command to the list in `main.py:_handle_completion()`, so tab completion finds it.
+
+There are no base classes.
